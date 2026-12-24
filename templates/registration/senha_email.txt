@@ -1,8 +1,8 @@
-{% autoescape off %}Olá, {{ user.get_short_name|default:user.get_username }}!
+{% load ui %}{% autoescape off %}Olá, {{ user.get_short_name|default:user.get_username }}!
 
 Recebemos um pedido para criar uma senha nova para o usuário "{{ user.get_username }}" no Stölben Orçamentos.
 
-Para criar a senha nova, abra o link abaixo (vale por 2 horas e só funciona uma vez):
+Para criar a senha nova, abra o link abaixo (vale por {% prazo_link_senha %} e só funciona uma vez):
 
 {{ protocol }}://{{ domain }}{% url 'senha_definir' uidb64=uid token=token %}
 
