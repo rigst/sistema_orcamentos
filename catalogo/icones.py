@@ -112,7 +112,7 @@ def icone_sugerido(nome: str) -> str:
     return "caixa"
 
 
-def svg_icone(chave: str, *, rotulo: str = "", classe: str = "categoria-icone"):
+def svg_icone(chave: str, *, rotulo: str = "", classe: str = "ci"):
     """O `<svg>` pronto para o template (traço em currentColor)."""
     _, desenho = ICONES.get(chave) or ICONES["caixa"]
     if rotulo:

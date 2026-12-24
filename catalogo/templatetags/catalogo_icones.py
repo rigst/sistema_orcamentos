@@ -6,7 +6,7 @@ register = template.Library()
 
 
 @register.simple_tag
-def icone_categoria(categoria, rotulo=True, classe="categoria-icone"):
+def icone_categoria(categoria, rotulo=True, classe="ci"):
     """Ícone da categoria (o escolhido ou o sugerido pelo nome)."""
     if categoria is None:
         return svg_icone(
@@ -17,5 +17,5 @@ def icone_categoria(categoria, rotulo=True, classe="categoria-icone"):
 
 
 @register.simple_tag
-def icone_por_chave(chave, rotulo="", classe="categoria-icone"):
+def icone_por_chave(chave, rotulo="", classe="ci"):
     return svg_icone(chave, rotulo=rotulo, classe=classe)

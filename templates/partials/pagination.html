@@ -1,18 +1,16 @@
-{% load querystring %}
+{% load querystring ui %}
 {% if page_obj and page_obj.paginator.num_pages > 1 %}
-    <nav class="pagination" aria-label="Paginação">
+    <nav class="pag" aria-label="Paginação">
         {% if page_obj.has_previous %}
-            <a class="ds-icon-btn" href="{% querystring page=page_obj.previous_page_number %}" title="Página anterior" aria-label="Página anterior">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                <span class="visually-hidden">Página anterior</span>
-            </a>
+            <a class="k" href="{% querystring page=page_obj.previous_page_number %}" aria-label="Página anterior">{% icone "anterior" %}</a>
+        {% else %}
+            <button class="k" type="button" disabled aria-label="Página anterior">{% icone "anterior" %}</button>
         {% endif %}
-        <span class="pagination-summary">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
         {% if page_obj.has_next %}
-            <a class="ds-icon-btn" href="{% querystring page=page_obj.next_page_number %}" title="Próxima página" aria-label="Próxima página">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                <span class="visually-hidden">Próxima página</span>
-            </a>
+            <a class="k" href="{% querystring page=page_obj.next_page_number %}" aria-label="Próxima página">{% icone "proxima" %}</a>
+        {% else %}
+            <button class="k" type="button" disabled aria-label="Próxima página">{% icone "proxima" %}</button>
         {% endif %}
     </nav>
 {% endif %}

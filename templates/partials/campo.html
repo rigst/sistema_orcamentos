@@ -1,0 +1,11 @@
+{% comment %}
+  Um campo do Django no desenho do kit: rótulo em cima, campo, ajuda e erro.
+  `largo`: ocupa a linha toda na grade de duas colunas. `rotulo`: troca o
+  label do form. O Django já põe aria-invalid e aria-describedby no campo.
+{% endcomment %}
+<div class="c{% if largo %} t{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ rotulo|default:campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text and not sem_ajuda %}<span class="aj" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</span>{% endif %}
+    {% for erro in campo.errors %}<span class="er">{{ erro }}</span>{% endfor %}
+</div>
