@@ -106,6 +106,9 @@ class CenarioRelatorio(TestCase):
             criado_por=self.user,
             atualizado_por=self.user,
         )
+        self.criar_itens()
+
+    def criar_itens(self):
         piso = CategoriaItem.objects.create(empresa=self.grupo, nome="Piso de teste")
         luz = CategoriaItem.objects.create(empresa=self.grupo, nome="Luz de teste")
         for ordem, (categoria, nome, qtd, valor) in enumerate(

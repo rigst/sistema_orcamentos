@@ -2,28 +2,15 @@
 e cabeçalho. Os testes varrem os templates para não nascer exceção nova."""
 
 import re
-from pathlib import Path
 
-from django.conf import settings
 from django.test import SimpleTestCase
 
 from core.identificacao import PALETA_IDENTIFICACAO, cor_por_id, iniciais_de
-
-TEMPLATES = Path(settings.BASE_DIR) / "templates"
+from core.templates_teste import TEMPLATES, com_includes
 
 
 def _templates():
     return sorted(TEMPLATES.rglob("*.html"))
-
-
-def _com_includes(texto: str, nivel: int = 3) -> str:
-    """O template com os parciais que ele inclui, e os que esses incluem."""
-    if nivel == 0:
-        return texto
-    incluidos = re.findall(r'{% include "([^"]+)"', texto)
-    return texto + "".join(
-        _com_includes((TEMPLATES / nome).read_text(), nivel - 1) for nome in incluidos
-    )
 
 
 class IdentificacaoTests(SimpleTestCase):
@@ -40,9 +27,7 @@ class IdentificacaoTests(SimpleTestCase):
 
 
 class TabelasTests(SimpleTestCase):
-    """Listas continuam `table` com cabeçalho; no celular o CSS as desenha
-    como cartão (`.lista`). A única outra tabela é a da folha da proposta,
-    que reproduz o PDF."""
+    # Listas são `table.lista` com cabeçalho (cartão no celular); fora delas, só a folha do PDF.
 
     FOLHAS = frozenset({"relatorios/partials/folha_orcamento.html", "partials/folha_branco.html"})
 
@@ -61,7 +46,7 @@ class TabelasTests(SimpleTestCase):
 
     def test_toda_lista_tem_coluna_principal_para_o_cartao(self):
         for arquivo in _templates():
-            texto = _com_includes(arquivo.read_text())
+            texto = com_includes(arquivo.read_text())
             if '<table class="lista"' not in texto:
                 continue
             with self.subTest(arquivo=str(arquivo.relative_to(TEMPLATES))):
