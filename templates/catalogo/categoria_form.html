@@ -26,7 +26,7 @@
             <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
         {% endif %}
         {% if categoria and not somente_leitura %}
-            <div class="nota" role="status">{% icone "info" %}<div>Muda também nos itens do catálogo e nos orçamentos ainda não enviados.</div></div>
+            <div class="nota">{% icone "info" %}<div>Muda também nos itens do catálogo e nos orçamentos ainda não enviados.</div></div>
         {% endif %}
         <fieldset{% if somente_leitura %} disabled{% endif %}>
             <legend class="vh">Categoria</legend>

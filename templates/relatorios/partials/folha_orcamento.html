@@ -31,11 +31,11 @@
 <table>
     {% for grupo in proposta.grupos %}
         {% if proposta.com_cabecalho_de_categoria %}
-            <tr class="g"><td>{{ grupo.nome }}</td><td class="d"></td><td class="d"></td><td class="v">{{ grupo.subtotal }}</td></tr>
+            <tr class="g"><th scope="rowgroup">{{ grupo.nome }}</th><td class="d"></td><td class="d"></td><td class="v">{{ grupo.subtotal }}</td></tr>
         {% endif %}
         {% for linha in grupo.itens %}
             <tr{% if forloop.last %} class="l"{% endif %}>
-                <td>{{ linha.nome }}{% if not resumo %}{% for d in linha.detalhe %}<span class="det">{{ d }}</span>{% endfor %}{% endif %}</td>
+                <th scope="row">{{ linha.nome }}{% if not resumo %}{% for d in linha.detalhe %}<span class="det">{{ d }}</span>{% endfor %}{% endif %}</th>
                 <td class="v d">{{ linha.quantidade }} {{ linha.unidade }}</td>
                 <td class="v d">{{ linha.valor_unitario }}</td>
                 <td class="v">{{ linha.subtotal }}</td>

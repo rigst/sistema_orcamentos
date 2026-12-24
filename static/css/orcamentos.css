@@ -420,10 +420,10 @@ dt { color: var(--tx2); }
 .pr dd { font-weight: 500; }
 .pr .selo { margin: -8px 0 20px; color: var(--rasc); font-weight: 500; }
 .pr table { width: 100%; border-collapse: collapse; }
-.pr td { padding: 4px 0; vertical-align: top; }
-.pr td + td { text-align: right; padding-left: 16px; }
-.pr .g td { font-weight: 600; border-top: 1px solid var(--linha); padding-top: 12px; }
-.pr .l td { padding-bottom: 12px; }
+.pr :is(td, th) { padding: 4px 0; vertical-align: top; text-align: left; font-weight: inherit; }
+.pr :is(td, th) + td { text-align: right; padding-left: 16px; }
+.pr .g :is(td, th) { font-weight: 600; border-top: 1px solid var(--linha); padding-top: 12px; }
+.pr .l :is(td, th) { padding-bottom: 12px; }
 .pr .det { display: block; color: var(--tx2); }
 .pr h3 { font-size: 18px; letter-spacing: 0; margin: 28px 0 4px; }
 .pr .txt-p { white-space: pre-line; }
@@ -548,6 +548,7 @@ dt { color: var(--tx2); }
   border-radius: 4px;
   padding: 24px 32px 32px;
 }
+dialog.jan { position: static; inset: auto; margin: 0; border: 0; }
 .jan header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
 .jan header .k { margin-right: -12px; }
 .jan p + p { margin-top: 12px; }

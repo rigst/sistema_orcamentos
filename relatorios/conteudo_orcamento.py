@@ -8,6 +8,7 @@ sequência do documento.
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field, replace
 
 from core.formatting import formatar_decimal_br
@@ -158,7 +159,9 @@ def resumir(proposta: ConteudoOrcamento, limite: int) -> ConteudoOrcamento:
             break
         grupos.append(replace(grupo, itens=grupo.itens[:restantes]))
         restantes -= len(grupo.itens)
-    return replace(proposta, grupos=grupos)
+    resumo = copy.copy(proposta)
+    resumo.grupos = grupos
+    return resumo
 
 
 # ---------------------------------------------------------------- memorial

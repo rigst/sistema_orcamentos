@@ -6,7 +6,7 @@
 <div data-item-builder>
     <header>
         <h2 id="item-modal-titulo">{% if item %}Editar item{% else %}{{ titulo|default:"Adicionar item" }}{% endif %}</h2>
-        <button class="k" type="button" data-close-item-modal="1" aria-label="Fechar">{% icone "fechar" %}</button>
+        <button class="k" type="button" data-close-item-modal="1">{% icone "fechar" %}<span class="vh">Fechar</span></button>
     </header>
     <form method="post" action="{% if item %}{% url 'orcamentos:item_editar' orcamento.pk item.pk %}{% else %}{% url 'orcamentos:item_criar' orcamento.pk %}{% endif %}" class="item-builder-form" novalidate data-item-form data-unsaved-warning="1" data-draft-key="orcamento:{{ orcamento.pk }}:item:{{ sufixo }}" data-draft-status-target="#item-draft-status-{{ sufixo }}" data-clear-draft-on-submit="1">
         {% csrf_token %}
@@ -42,9 +42,9 @@
             {% include "partials/campo.html" with campo=item_form.acrescimo_valor rotulo="Acréscimo (R$)" %}
             {% include "partials/campo.html" with campo=item_form.acrescimo_percentual rotulo="Acréscimo (%)" %}
         </div>
-        <p class="aj" id="item-draft-status-{{ sufixo }}" role="status"></p>
+        <p class="aj" id="item-draft-status-{{ sufixo }}" aria-live="polite"></p>
         <div class="pe">
-            <span role="status"><span class="t2">Subtotal do item</span> <span class="v" data-item-subtotal>R$ 0,00</span></span>
+            <span aria-live="polite"><span class="t2">Subtotal do item</span> <span class="v" data-item-subtotal>R$ 0,00</span></span>
             <button class="b" type="submit">{% if item %}Salvar item{% else %}Adicionar item{% endif %}</button>
         </div>
     </form>

@@ -13,7 +13,7 @@
     <td class="c-v v n">{{ orcamento.total_final|brl }}</td>
     <td class="acoes">
         <div class="tem" data-menu>
-            <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="acoes-{{ orcamento.pk }}" aria-label="Ações de {{ orcamento.titulo }}">{% icone "acoes" %}</button>
+            <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="acoes-{{ orcamento.pk }}">{% icone "acoes" %}<span class="vh">Ações de {{ orcamento.titulo }}</span></button>
             <div class="menu" id="acoes-{{ orcamento.pk }}" data-menu-lista hidden>
                 <a href="{{ destino }}">{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}Editar{% else %}Abrir{% endif %}</a>
                 <a href="{% url 'relatorios:orcamento_central' orcamento.pk %}">Relatórios</a>

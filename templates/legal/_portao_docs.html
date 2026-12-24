@@ -1,5 +1,5 @@
 {% for documento in documentos %}
     <h2>{{ documento.titulo }}</h2>
     <p class="t2 espaco-p">Versão {{ documento.versao }}{% if documento.vigente_desde %}, vigente desde {{ documento.vigente_desde|date:"d/m/Y" }}{% endif %}.{% if documento.sha256 %} Impressão do texto: <code>{{ documento.sha256|slice:":16" }}</code>{% endif %}</p>
-    <div class="rola txt" tabindex="0" role="region" aria-label="{{ documento.titulo }}, texto completo">{{ documento.corpo_seguro }}</div>
+    <section class="rola txt" aria-label="{{ documento.titulo }}, texto completo">{{ documento.corpo_seguro }}</section>
 {% endfor %}

@@ -1,5 +1,5 @@
 {% load br_format %}{% comment %}Prévia do item calculada no servidor (item_preview). A janela refaz o subtotal no navegador; esta é a conta que vale.{% endcomment %}
-<div class="previa" role="status">
+<div class="previa" aria-live="polite">
     {% if item_preview %}
         <p><span class="t2">Subtotal do item</span> <span class="v">{{ item_preview.subtotal|brl }}</span></p>
         <p class="t2">{{ item_preview.quantidade|decimal_br }} x {{ item_preview.valor_unitario|brl }}{% if item_preview.item_catalogo.categoria %}, {{ item_preview.item_catalogo.categoria.nome }}{% endif %}</p>

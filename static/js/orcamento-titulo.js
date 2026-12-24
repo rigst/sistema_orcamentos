@@ -8,7 +8,12 @@
 (() => {
   "use strict";
 
-  const QUEBRAS = /\s*[\r\n]+\s*/g;
+  const umaLinha = (texto) =>
+    texto
+      .split(/[\r\n]+/)
+      .map((parte) => parte.trim())
+      .filter(Boolean)
+      .join(" ");
 
   const crescer = (campo) => {
     if (CSS.supports("field-sizing", "content")) return;
@@ -27,12 +32,14 @@
       const colado = evento.clipboardData?.getData("text") || "";
       if (!/[\r\n]/.test(colado)) return;
       evento.preventDefault();
-      const limpo = colado.replace(QUEBRAS, " ").trim();
-      if (!document.execCommand("insertText", false, limpo)) campo.setRangeText(limpo, campo.selectionStart, campo.selectionEnd, "end");
+      const limpo = umaLinha(colado);
+      // execCommand é o único jeito de a colagem entrar no desfazer do próprio campo.
+      const entrou = document.execCommand("insertText", false, limpo); // NOSONAR
+      if (!entrou) campo.setRangeText(limpo, campo.selectionStart, campo.selectionEnd, "end");
       campo.dispatchEvent(new Event("input", { bubbles: true }));
     });
     campo.addEventListener("input", () => {
-      if (/[\r\n]/.test(campo.value)) campo.value = campo.value.replace(QUEBRAS, " ");
+      if (/[\r\n]/.test(campo.value)) campo.value = umaLinha(campo.value);
       crescer(campo);
     });
     crescer(campo);

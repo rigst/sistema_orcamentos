@@ -17,7 +17,7 @@
         <h1>Relatórios</h1>
         <p class="t2">{{ alerta_status.detalhe }}</p>
         {% if not configuracao %}
-            <div class="nota at" role="status">{% icone "info" %}<div>O PDF sai sem o cabeçalho da empresa.{% if user.pode_visualizar_relatorios %} <a class="lk" href="{% url 'relatorios:minha_empresa' %}">Preencher Minha empresa</a>{% endif %}</div></div>
+            <div class="nota at">{% icone "info" %}<div>O PDF sai sem o cabeçalho da empresa.{% if user.pode_visualizar_relatorios %} <a class="lk" href="{% url 'relatorios:minha_empresa' %}">Preencher Minha empresa</a>{% endif %}</div></div>
         {% endif %}
 
         <div class="sg" role="tablist" aria-label="Documento">
@@ -44,7 +44,7 @@
                     {% endfor %}
                 </fieldset>
                 </div>
-                <p class="salvo t2" role="status" data-opcoes-status></p>
+                <p class="salvo t2" aria-live="polite" data-opcoes-status></p>
                 <button class="b2" type="submit" data-opcoes-salvar>Salvar opções</button>
             </form>
         {% endif %}
@@ -59,12 +59,12 @@
         </div>
     </div>
     <div class="cena">
-        <div class="fo pr" data-folha="orcamento" aria-label="Prévia do PDF do orçamento" role="region">
+        <section class="fo pr" data-folha="orcamento" aria-label="Prévia do PDF do orçamento">
             {% include "relatorios/partials/folha_orcamento.html" %}
-        </div>
-        <div class="fo pr" data-folha="memorial" aria-label="Prévia do memorial descritivo" role="region">
+        </section>
+        <section class="fo pr" data-folha="memorial" aria-label="Prévia do memorial descritivo">
             {% include "relatorios/partials/folha_memorial.html" %}
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

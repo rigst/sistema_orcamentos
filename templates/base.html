@@ -27,20 +27,20 @@
             {% for message in messages %}
                 <div class="toast" role="{% if message.level >= 40 %}alert{% else %}status{% endif %}">
                     <span>{{ message }}</span>
-                    <button type="button" class="k" aria-label="Dispensar aviso" data-dispensar>{% icone "fechar" %}</button>
+                    <button type="button" class="k" data-dispensar>{% icone "fechar" %}<span class="vh">Dispensar aviso</span></button>
                 </div>
             {% endfor %}
         </div>
     {% endif %}
 
     <div class="veu" id="panel-modal" hidden>
-        <div class="jan" role="dialog" aria-modal="true" aria-labelledby="panel-modal-titulo">
+        <dialog class="jan" open aria-modal="true" aria-labelledby="panel-modal-titulo">
             <header>
                 <h2 id="panel-modal-titulo" data-janela-titulo>Edição</h2>
-                <button type="button" class="k" data-close-panel-modal="1" aria-label="Fechar">{% icone "fechar" %}</button>
+                <button type="button" class="k" data-close-panel-modal="1">{% icone "fechar" %}<span class="vh">Fechar</span></button>
             </header>
             <div data-janela-conteudo></div>
-        </div>
+        </dialog>
     </div>
 
     <script src="{% static 'js/app.js' %}"></script>

@@ -18,9 +18,9 @@
             <a class="bk" href="{% url 'orcamentos:lista' %}">{% icone "voltar" %}Voltar</a>
             {% if not modo_somente_leitura %}
                 <div class="ac" data-autosave data-url-salvar="{% url 'orcamentos:autosalvar' orcamento.pk %}" data-url-desfazer="{% url 'orcamentos:desfazer' orcamento.pk %}" data-url-refazer="{% url 'orcamentos:refazer' orcamento.pk %}">
-                    <span class="s" data-autosave-status role="status" aria-live="polite" data-tipo="ok">Tudo salvo</span>
-                    <button type="button" class="k" data-desfazer{% if not historico.pode_desfazer %} disabled{% endif %} title="Desfazer{% if historico.desfazer_rotulo %}: {{ historico.desfazer_rotulo }}{% endif %} (Ctrl+Z)" aria-label="Desfazer">{% icone "desfazer" %}</button>
-                    <button type="button" class="k" data-refazer{% if not historico.pode_refazer %} disabled{% endif %} title="Refazer{% if historico.refazer_rotulo %}: {{ historico.refazer_rotulo }}{% endif %} (Ctrl+Shift+Z)" aria-label="Refazer">{% icone "refazer" %}</button>
+                    <span class="s" data-autosave-status aria-live="polite" data-tipo="ok">Tudo salvo</span>
+                    <button type="button" class="k" data-desfazer{% if not historico.pode_desfazer %} disabled{% endif %} title="Desfazer{% if historico.desfazer_rotulo %}: {{ historico.desfazer_rotulo }}{% endif %} (Ctrl+Z)">{% icone "desfazer" %}<span class="vh">Desfazer</span></button>
+                    <button type="button" class="k" data-refazer{% if not historico.pode_refazer %} disabled{% endif %} title="Refazer{% if historico.refazer_rotulo %}: {{ historico.refazer_rotulo }}{% endif %} (Ctrl+Shift+Z)">{% icone "refazer" %}<span class="vh">Refazer</span></button>
                 </div>
             {% endif %}
         </div>
@@ -68,7 +68,7 @@
 
         {% if modo_somente_leitura %}
             <div class="tranca">
-                <div class="nota" role="status">{% icone "info" %}<div>{% if not user.pode_gerenciar_orcamentos %}Teu perfil só visualiza: dá para ler o orçamento e baixar os relatórios, sem alterar.{% elif orcamento.status != "rascunho" %}Só rascunho pode ser editado. Para mudar algo, volte o status para rascunho.{% else %}Esta tela é só para consulta. <a class="lk" href="{% url 'orcamentos:editar' orcamento.pk %}">Abrir no editor</a>{% endif %}</div></div>
+                <div class="nota">{% icone "info" %}<div>{% if not user.pode_gerenciar_orcamentos %}Teu perfil só visualiza: dá para ler o orçamento e baixar os relatórios, sem alterar.{% elif orcamento.status != "rascunho" %}Só rascunho pode ser editado. Para mudar algo, volte o status para rascunho.{% else %}Esta tela é só para consulta. <a class="lk" href="{% url 'orcamentos:editar' orcamento.pk %}">Abrir no editor</a>{% endif %}</div></div>
             </div>
         {% endif %}
 
@@ -77,11 +77,11 @@
             {% if orcamento.itens.exists %}
                 <form method="get" class="tl" role="search" aria-label="Filtrar itens do orçamento" data-autosubmit>
                     <span class="bu">{% icone "buscar" %}<input type="search" name="item_q" aria-label="Buscar nos itens" placeholder="Buscar nos itens" value="{{ item_q }}"></span>
-                    <select name="item_categoria" aria-label="Categoria">
+                    <label class="vh" for="filtro-item-categoria">Categoria</label><select name="item_categoria" id="filtro-item-categoria">
                         <option value="">Todas as categorias</option>
                         {% for categoria_obj in categorias_item %}<option value="{{ categoria_obj.pk }}"{% if item_categoria == categoria_obj.pk|stringformat:'s' %} selected{% endif %}>{{ categoria_obj.nome }}</option>{% endfor %}
                     </select>
-                    <select name="item_sort" aria-label="Ordenar" class="ord">
+                    <label class="vh" for="filtro-item-sort">Ordenar</label><select name="item_sort" id="filtro-item-sort" class="ord">
                         <option value="ordem"{% if item_sort == "ordem" %} selected{% endif %}>Ordem manual</option>
                         <option value="categoria"{% if item_sort == "categoria" %} selected{% endif %}>Categoria</option>
                         <option value="nome"{% if item_sort == "nome" %} selected{% endif %}>Nome</option>
@@ -175,7 +175,7 @@
 
 {% if not modo_somente_leitura %}
     <div class="veu" id="item-modal" hidden>
-        <div class="jan" role="dialog" aria-modal="true" aria-labelledby="item-modal-titulo" id="item-modal-content"></div>
+        <dialog class="jan" open aria-modal="true" aria-labelledby="item-modal-titulo" id="item-modal-content"></dialog>
     </div>
 {% endif %}
 {% endwith %}

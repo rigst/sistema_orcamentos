@@ -24,7 +24,7 @@
                     <td class="c-s v n"><span data-linha-subtotal>{{ item.subtotal|brl }}</span><span class="st" data-linha-status aria-live="polite"></span></td>
                     <td class="acoes">
                         <div class="tem" data-menu>
-                            <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="item-acoes-{{ item.pk }}" aria-label="Ações de {{ item.nome }}">{% icone "acoes" %}</button>
+                            <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="item-acoes-{{ item.pk }}">{% icone "acoes" %}<span class="vh">Ações de {{ item.nome }}</span></button>
                             <div class="menu" id="item-acoes-{{ item.pk }}" data-menu-lista hidden>
                                 <button type="button" data-open-item-modal="1" data-modal-url="{% url 'orcamentos:item_editar' orcamento.pk item.pk %}">Editar item</button>
                                 {% include "orcamentos/partials/item_acao.html" with url_nome="orcamentos:item_duplicar" rotulo="Duplicar" %}

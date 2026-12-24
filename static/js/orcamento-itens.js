@@ -18,11 +18,9 @@
   let origem = null;
 
   const numero = (valor) => {
-    const texto = String(valor || "")
-      .replaceAll(/[^\d,.-]/g, "")
-      .replaceAll(/\.(?=.*,)/g, "")
-      .replace(",", ".")
-      .trim();
+    const bruto = String(valor || "").replaceAll(/[^\d,.-]/g, "");
+    // Com vírgula, o ponto é separador de milhar.
+    const texto = (bruto.includes(",") ? bruto.replaceAll(".", "") : bruto).replace(",", ".");
     const lido = Number(texto);
     return Number.isFinite(lido) ? lido : 0;
   };
@@ -37,19 +35,20 @@
     const resumo = raiz.querySelector("[data-catalog-meta]");
     if (!lista || !resumo) return;
     const opcao = lista.options[lista.selectedIndex];
-    if (!opcao || !opcao.value) {
+    if (!opcao?.value) {
       resumo.textContent = "";
       return;
     }
     const partes = [opcao.dataset.categoria, opcao.dataset.unidade ? `por ${opcao.dataset.unidade}` : ""];
     const antes = partes.filter(Boolean).join(", ");
-    resumo.textContent = `${antes ? `${antes}. ` : ""}Valor padrão ${moeda.format(numero(opcao.dataset.valor))}.`;
+    const valor = `Valor padrão ${moeda.format(numero(opcao.dataset.valor))}.`;
+    resumo.textContent = antes ? `${antes}. ${valor}` : valor;
   };
 
   const aplicarCatalogo = (raiz) => {
     const lista = raiz.querySelector("[data-catalog-select]");
     const opcao = lista?.options[lista.selectedIndex];
-    if (!opcao || !opcao.value) return;
+    if (!opcao?.value) return;
     const form = raiz.querySelector("[data-item-form]");
     const descricao = form.querySelector("[name='descricao']");
     const valor = form.querySelector("[name='valor_unitario']");

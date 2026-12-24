@@ -24,7 +24,7 @@
     </nav>
     <div>
         {% if not e_versao_vigente %}
-            <div class="nota at" role="status">{% icone "info" %}<div>Esta é uma versão anterior, mantida para consulta. <a class="lk" href="{% if documento.tipo == 'termos' %}{% url 'termos' %}{% else %}{% url 'privacidade' %}{% endif %}">Ler a versão vigente</a></div></div>
+            <div class="nota at">{% icone "info" %}<div>Esta é uma versão anterior, mantida para consulta. <a class="lk" href="{% if documento.tipo == 'termos' %}{% url 'termos' %}{% else %}{% url 'privacidade' %}{% endif %}">Ler a versão vigente</a></div></div>
         {% endif %}
         <div class="txt">{{ documento.corpo_seguro|com_ancoras }}</div>
         <nav class="ac mais" aria-label="Outros documentos">

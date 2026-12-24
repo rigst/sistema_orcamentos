@@ -28,7 +28,7 @@
         <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
     {% endif %}
     {% if cliente and not somente_leitura %}
-        <div class="nota" role="status">{% icone "info" %}<div>O que mudar aqui passa a valer nos orçamentos ainda não enviados deste cliente.</div></div>
+        <div class="nota">{% icone "info" %}<div>O que mudar aqui passa a valer nos orçamentos ainda não enviados deste cliente.</div></div>
     {% endif %}
     <fieldset{% if somente_leitura %} disabled{% endif %}>
         <legend class="vh">{{ titulo }}</legend>

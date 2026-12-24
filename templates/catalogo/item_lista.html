@@ -37,11 +37,11 @@
     <div>
         <form method="get" class="tl" role="search" aria-label="Filtrar o catálogo" data-autosubmit>
             <span class="bu">{% icone "buscar" %}<input type="search" name="q" aria-label="Buscar código ou nome" placeholder="Buscar código ou nome" value="{{ busca }}"></span>
-            <select name="categoria" aria-label="Categoria" class="m">
+            <label class="vh" for="filtro-categoria">Categoria</label><select name="categoria" id="filtro-categoria" class="m">
                 <option value="">Todas as categorias</option>
                 {% for categoria_obj in categorias %}<option value="{{ categoria_obj.pk }}"{% if categoria_atual.pk == categoria_obj.pk %} selected{% endif %}>{{ categoria_obj.nome }}</option>{% endfor %}
             </select>
-            <select name="sort" aria-label="Ordenar">
+            <label class="vh" for="filtro-sort">Ordenar</label><select name="sort" id="filtro-sort">
                 <option value="categoria"{% if sort == "categoria" %} selected{% endif %}>Ordenar por categoria</option>
                 <option value="nome"{% if sort == "nome" %} selected{% endif %}>Ordenar por nome</option>
                 <option value="codigo"{% if sort == "codigo" %} selected{% endif %}>Ordenar por código</option>
@@ -88,7 +88,7 @@
                             <td class="c-v n"><span class="v">{{ item.valor_unitario_padrao|brl }}</span> <span class="t2">por {{ item|unidade_curta }}</span></td>
                             <td class="acoes">
                                 <div class="tem" data-menu>
-                                    <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="item-cat-{{ item.pk }}" aria-label="Ações de {{ item.nome }}">{% icone "acoes" %}</button>
+                                    <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="item-cat-{{ item.pk }}">{% icone "acoes" %}<span class="vh">Ações de {{ item.nome }}</span></button>
                                     <div class="menu" id="item-cat-{{ item.pk }}" data-menu-lista hidden>
                                         <a href="{% url 'catalogo:item_visualizar' item.pk %}">Ver</a>
                                         {% if gerencia %}

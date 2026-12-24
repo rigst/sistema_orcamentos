@@ -40,7 +40,7 @@
         <div class="w">
             <div class="hd">
                 <h2>Orçamentos</h2>
-                {% if user.pode_gerenciar_orcamentos %}<a class="b" href="{% url 'orcamentos:novo' %}" aria-label="Novo orçamento">{% icone "mais" %}<span>Novo<span class="d"> orçamento</span></span></a>{% endif %}
+                {% if user.pode_gerenciar_orcamentos %}<a class="b" href="{% url 'orcamentos:novo' %}">{% icone "mais" %}<span aria-hidden="true">Novo<span class="d"> orçamento</span></span><span class="vh">Novo orçamento</span></a>{% endif %}
             </div>
     {% else %}
         <div class="cena">
@@ -57,15 +57,15 @@
 
             <form method="get" class="tl" role="search" aria-label="Filtrar orçamentos" data-autosubmit>
                 <span class="bu">{% icone "buscar" %}<input type="search" name="q" aria-label="Buscar número ou cliente" placeholder="Buscar número ou cliente" value="{{ busca }}"></span>
-                <select name="ativo" aria-label="Situação" class="sel-ativo">
+                <label class="vh" for="filtro-ativo">Situação</label><select name="ativo" id="filtro-ativo" class="sel-ativo">
                     <option value="ativos"{% if ativo != "inativos" %} selected{% endif %}>Ativos</option>
                     <option value="inativos"{% if ativo == "inativos" %} selected{% endif %}>Inativos</option>
                 </select>
-                <select name="status" aria-label="Status">
+                <label class="vh" for="filtro-status">Status</label><select name="status" id="filtro-status">
                     <option value="">Todos os status</option>
                     {% for valor, rotulo in status_choices %}<option value="{{ valor }}"{% if status == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
                 </select>
-                <select name="sort" aria-label="Ordenar">
+                <label class="vh" for="filtro-sort">Ordenar</label><select name="sort" id="filtro-sort">
                     <option value="recentes"{% if sort == "recentes" %} selected{% endif %}>Mais recentes</option>
                     <option value="numero"{% if sort == "numero" %} selected{% endif %}>Número</option>
                     <option value="cliente"{% if sort == "cliente" %} selected{% endif %}>Cliente</option>

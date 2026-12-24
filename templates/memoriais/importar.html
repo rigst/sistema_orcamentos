@@ -24,7 +24,7 @@
         <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
     {% endif %}
     {% if catalogo_vazio %}
-        <div class="nota at" role="status">{% icone "info" %}<div><b>Teu catálogo está vazio</b>Sem itens cadastrados, a IA só consegue sugerir itens com valor zero. <a class="lk" href="{% url 'catalogo:item_lista' %}">Cadastrar itens</a></div></div>
+        <div class="nota at">{% icone "info" %}<div><b>Teu catálogo está vazio</b>Sem itens cadastrados, a IA só consegue sugerir itens com valor zero. <a class="lk" href="{% url 'catalogo:item_lista' %}">Cadastrar itens</a></div></div>
     {% endif %}
     <section class="sec">
         <div><h2>Memorial</h2></div>

@@ -34,7 +34,7 @@
       if (anterior && anterior !== atual) {
         for (let i = localStorage.length - 1; i >= 0; i -= 1) {
           const chave = localStorage.key(i);
-          if (chave && chave.startsWith(PREFIXO_RASCUNHO)) localStorage.removeItem(chave);
+          if (chave?.startsWith(PREFIXO_RASCUNHO)) localStorage.removeItem(chave);
         }
       }
       localStorage.setItem(CHAVE_CONTEXTO, atual);
@@ -457,7 +457,7 @@
   });
 
   window.addEventListener("beforeunload", (evento) => {
-    const sujo = Array.from(document.querySelectorAll("form[data-unsaved-warning='1']")).find(
+    const sujo = Array.from(document.querySelectorAll("form[data-unsaved-warning='1']")).some(
       (form) => form.dataset.isDirty === "1" && form.dataset.isSubmitting !== "1"
     );
     if (sujo) evento.preventDefault();

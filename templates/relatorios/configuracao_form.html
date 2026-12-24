@@ -21,9 +21,9 @@
         <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
     {% endif %}
     {% if not configuracao %}
-        <div class="nota at" role="status">{% icone "info" %}<div><b>Tua empresa ainda não tem cadastro</b>{% if somente_leitura %}Quem administra a empresa preenche estes dados.{% else %}Preencha ao menos o nome para as propostas saírem com teus dados.{% endif %}</div></div>
+        <div class="nota at">{% icone "info" %}<div><b>Tua empresa ainda não tem cadastro</b>{% if somente_leitura %}Quem administra a empresa preenche estes dados.{% else %}Preencha ao menos o nome para as propostas saírem com teus dados.{% endif %}</div></div>
     {% elif not somente_leitura %}
-        <div class="nota" role="status">{% icone "info" %}<div>O que mudar aqui passa a valer nos relatórios e nos orçamentos ainda não enviados.</div></div>
+        <div class="nota">{% icone "info" %}<div>O que mudar aqui passa a valer nos relatórios e nos orçamentos ainda não enviados.</div></div>
     {% endif %}
     <fieldset{% if somente_leitura %} disabled{% endif %}>
         <legend class="vh">{{ titulo }}</legend>

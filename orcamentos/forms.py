@@ -1,4 +1,3 @@
-import re
 from typing import cast
 
 from django import forms
@@ -36,13 +35,13 @@ CAMPOS_CONTRATO = (
     "contrato_telefone",
     "contrato_email",
 )
+
+
 # Título numa linha só: Enter e texto colado não podem gravar quebra de linha
 # (o campo do editor é um textarea que cresce, mas o valor é sempre uma linha).
-QUEBRAS_DE_LINHA = re.compile(r"\s*[\r\n]+\s*")
-
-
 def titulo_em_uma_linha(valor) -> str:
-    return QUEBRAS_DE_LINHA.sub(" ", valor or "").strip() or Orcamento.TITULO_GENERICO
+    partes = (parte.strip() for parte in (valor or "").splitlines())
+    return " ".join(parte for parte in partes if parte) or Orcamento.TITULO_GENERICO
 
 
 CAMPOS_AJUSTE_GLOBAL = (

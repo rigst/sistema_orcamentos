@@ -5,7 +5,7 @@
   início); sem ele, só o texto colorido (linha da lista).
 {% endcomment %}{% with letra=orcamento.status|status_letra %}{% if transicoes %}
 <div class="tem" data-menu>
-    <button type="button" class="{% if selo %}tg{% if letra != 'r' %} s-{{ letra }}{% endif %}{% else %}sx s-{{ letra }}{% endif %}" data-menu-botao aria-expanded="false" aria-controls="status-{{ orcamento.pk }}" aria-label="Status: {{ orcamento.get_status_display }}. Alterar">{{ orcamento.get_status_display }}{% icone "abrir" %}</button>
+    <button type="button" class="{% if selo %}tg{% if letra != 'r' %} s-{{ letra }}{% endif %}{% else %}sx s-{{ letra }}{% endif %}" data-menu-botao aria-expanded="false" aria-controls="status-{{ orcamento.pk }}"><span aria-hidden="true">{{ orcamento.get_status_display }}</span><span class="vh">Status: {{ orcamento.get_status_display }}. Alterar</span>{% icone "abrir" %}</button>
     <div class="menu esq" id="status-{{ orcamento.pk }}" data-menu-lista hidden>
         {% for novo_status, rotulo in transicoes %}
             <form method="post" action="{% url 'orcamentos:alterar_status' orcamento.pk novo_status %}" data-confirm="Confirmar: {{ rotulo|lower }}?"{% if novo_status == 'cancelado' %} class="sep x"{% endif %}>

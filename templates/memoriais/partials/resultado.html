@@ -1,7 +1,7 @@
 {% load br_format ui %}{% comment %}Memorial lido (30): o que conferir, o que levar ao catálogo e o que a IA leu.{% endcomment %}
 <div class="w form">
     {% if cliente_ia %}
-        <div class="nota" role="status">{% icone "info" %}<div><b>Cliente: {{ cliente_ia.cliente_nome }}</b>{% if cliente_ia.criado %}Cadastrado agora a partir dos dados do edital. Confira o cadastro em Clientes.{% else %}Já estava cadastrado e foi vinculado ao orçamento.{% endif %}</div></div>
+        <div class="nota">{% icone "info" %}<div><b>Cliente: {{ cliente_ia.cliente_nome }}</b>{% if cliente_ia.criado %}Cadastrado agora a partir dos dados do edital. Confira o cadastro em Clientes.{% else %}Já estava cadastrado e foi vinculado ao orçamento.{% endif %}</div></div>
     {% endif %}
     {% if pendencias or fora_catalogo %}
         <section class="sec">

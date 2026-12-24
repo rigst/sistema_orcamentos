@@ -18,7 +18,7 @@
 <div class="w lst">
     <form method="get" class="tl" role="search" aria-label="Filtrar clientes" data-autosubmit>
         <span class="bu">{% icone "buscar" %}<input type="search" name="q" aria-label="Buscar por nome, CPF/CNPJ ou e-mail" placeholder="Buscar por nome, CPF/CNPJ ou e-mail" value="{{ busca }}"></span>
-        <select name="sort" aria-label="Ordenar">
+        <label class="vh" for="filtro-sort">Ordenar</label><select name="sort" id="filtro-sort">
             <option value="nome"{% if sort == "nome" %} selected{% endif %}>Ordenar por nome</option>
             <option value="tipo"{% if sort == "tipo" %} selected{% endif %}>Ordenar por tipo</option>
             <option value="cidade"{% if sort == "cidade" %} selected{% endif %}>Ordenar por cidade</option>
@@ -48,7 +48,7 @@
                         <td class="c-tel{% if not cliente.telefone %} d{% endif %}">{% if cliente.telefone %}{{ cliente.telefone }}{% else %}<span class="t2">Sem telefone</span>{% endif %}</td>
                         <td class="acoes">
                             <div class="tem" data-menu>
-                                <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="cliente-{{ cliente.pk }}" aria-label="Ações de {{ cliente.nome_razao_social }}">{% icone "acoes" %}</button>
+                                <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="cliente-{{ cliente.pk }}">{% icone "acoes" %}<span class="vh">Ações de {{ cliente.nome_razao_social }}</span></button>
                                 <div class="menu" id="cliente-{{ cliente.pk }}" data-menu-lista hidden>
                                     <a href="{% url 'clientes:visualizar' cliente.pk %}">Ver</a>
                                     {% if user.pode_gerenciar_clientes %}
