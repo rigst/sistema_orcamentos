@@ -1,32 +1,8 @@
-{% extends "base.html" %}
-
-{% block title %}{% if cliente.ativo %}Inativar cliente{% else %}Reativar cliente{% endif %}{% endblock %}
-
-{% block content %}
-<section>
-    <div class="section-heading">
-        <div>
-            <h2 class="ds-h2">{% if cliente.ativo %}Inativar cliente{% else %}Reativar cliente{% endif %}</h2>
-            <p>Revise a operação antes de confirmar a alteração do status.</p>
-        </div>
-        <div class="inline-actions">
-            <a class="ds-icon-btn" href="{% url 'clientes:lista' %}" title="Voltar" aria-label="Voltar">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                <span class="visually-hidden">Voltar</span>
-            </a>
-        </div>
-    </div>
-
-    <div class="form-secao confirmacao">
-        <p>Tem certeza que deseja {{ acao }} o cliente <strong>{{ cliente.nome_razao_social }}</strong>?</p>
-
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-acoes">
-                <a class="ds-btn ds-btn--ghost" href="{% url 'clientes:lista' %}">Cancelar</a>
-                <button class="ds-btn ds-btn--solid" type="submit">{{ acao|capfirst }}</button>
-            </div>
-        </form>
-    </div>
-</section>
-{% endblock %}
+{% extends "partials/confirmacao.html" %}
+{% block title %}{{ acao|capfirst }} cliente{% endblock %}
+{% block volta_url %}{% url 'clientes:lista' %}{% endblock %}
+{% block volta_texto %}Voltar para clientes{% endblock %}
+{% block titulo_conf %}{{ acao|capfirst }} cliente{% endblock %}
+{% block texto_conf %}{% if cliente.ativo %}O cliente <b>{{ cliente.nome_razao_social }}</b> sai da lista de ativos. Os orçamentos dele continuam e dá para reativar depois.{% else %}O cliente <b>{{ cliente.nome_razao_social }}</b> volta para a lista de ativos.{% endif %}{% endblock %}
+{% block cancelar_url %}{% url 'clientes:lista' %}{% endblock %}
+{% block botao_conf %}{{ acao|capfirst }} cliente{% endblock %}

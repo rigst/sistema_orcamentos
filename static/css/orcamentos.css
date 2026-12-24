@@ -802,6 +802,7 @@ a.nm:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .cores, .icos { display: flex; flex-wrap: wrap; gap: 8px; }
 .espaco { margin-top: 20px; }
 .espaco-p { margin-top: 8px; }
+.logo-atual { display: block; max-width: 220px; max-height: 80px; width: auto; height: auto; margin-bottom: 12px; }
 .cores label, .icos label {
   position: relative;
   width: 48px;

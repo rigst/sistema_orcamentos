@@ -1,101 +1,86 @@
 {% extends "base.html" %}
-{% load querystring %}
+{% load querystring ui %}
 
 {% block title %}Clientes{% endblock %}
+{% block body_class %}cli{% endblock %}
 
 {% block content %}
-<section>
-    <div class="section-heading page-head">
+{% comment %}Clientes (43, 44). As iniciais coloridas saíram no redesenho.{% endcomment %}
+<div class="cena">
+    <div class="w cab">
         <div>
-            <h2 class="ds-h2">Clientes</h2>
-            <p>Cadastre, consulte e mantenha a base de clientes do sistema.</p>
+            <h1>Clientes</h1>
+            <p class="s">Os dados daqui preenchem o contrato quando tu escolhe o cliente no orçamento.</p>
         </div>
-        <div class="inline-actions">
-            {% if user.pode_gerenciar_clientes %}
-                <a class="ds-btn ds-btn--solid" href="{% url 'clientes:criar' %}" title="Novo cliente" aria-label="Novo cliente">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                    <span>Novo cliente</span>
-                </a>
-            {% endif %}
-        </div>
+        {% if user.pode_gerenciar_clientes %}<div class="ac"><a class="b" href="{% url 'clientes:criar' %}">{% icone "mais" %}Novo cliente</a></div>{% endif %}
     </div>
-
-    <form method="get" class="ds-toolbar">
-        <input aria-label="Buscar clientes" class="ds-input" type="text" name="q" placeholder="Buscar por nome, CPF/CNPJ ou e-mail" value="{{ busca }}">
-        <select aria-label="Ordenar clientes" name="sort">
-            <option value="nome" {% if sort == "nome" %}selected{% endif %}>Ordenar por nome</option>
-            <option value="tipo" {% if sort == "tipo" %}selected{% endif %}>Ordenar por tipo</option>
-            <option value="cidade" {% if sort == "cidade" %}selected{% endif %}>Ordenar por cidade</option>
-            <option value="recentes" {% if sort == "recentes" %}selected{% endif %}>Mais recentes</option>
+</div>
+<div class="w lst">
+    <form method="get" class="tl" role="search" aria-label="Filtrar clientes" data-autosubmit>
+        <span class="bu">{% icone "buscar" %}<input type="search" name="q" aria-label="Buscar por nome, CPF/CNPJ ou e-mail" placeholder="Buscar por nome, CPF/CNPJ ou e-mail" value="{{ busca }}"></span>
+        <select name="sort" aria-label="Ordenar">
+            <option value="nome"{% if sort == "nome" %} selected{% endif %}>Ordenar por nome</option>
+            <option value="tipo"{% if sort == "tipo" %} selected{% endif %}>Ordenar por tipo</option>
+            <option value="cidade"{% if sort == "cidade" %} selected{% endif %}>Ordenar por cidade</option>
+            <option value="recentes"{% if sort == "recentes" %} selected{% endif %}>Mais recentes</option>
         </select>
-        <button class="ds-icon-btn" type="submit" title="Buscar clientes" aria-label="Buscar clientes">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
-            <span class="visually-hidden">Buscar clientes</span>
-        </button>
+        {% if ativo == "inativos" %}<input type="hidden" name="ativo" value="inativos">{% endif %}
+        <noscript><button class="b2" type="submit">Filtrar</button></noscript>
     </form>
 
     {% if clientes %}
-        <div class="ds-table-wrap">
-            <table class="ds-table">
-                <thead>
+        <table class="lista">
+            <thead class="d">
+                <tr>
+                    <th>Nome</th>
+                    <th class="c-doc">CPF/CNPJ</th>
+                    <th>E-mail</th>
+                    <th class="c-tel">Telefone</th>
+                    <th class="acoes"><span class="vh">Ações</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
                     <tr>
-                        <th class="col-marca"><span class="visually-hidden">Tipo</span></th>
-                        <th>Nome / Razão social</th>
-                        <th>CPF/CNPJ</th>
-                        <th>E-mail</th>
-                        <th>Telefone</th>
-                        <th class="actions-col">Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for cliente in clientes %}
-                        <tr>
-                            <td class="col-marca"><span class="orc-marca" style="--orc-cor: {{ cliente.cor_identificacao }};" title="{{ cliente.get_tipo_pessoa_display }}">{{ cliente.iniciais }}</span></td>
-                            <td class="col-principal"><strong>{{ cliente.nome_razao_social }}</strong>{% if not cliente.ativo %} <span class="ds-badge ds-badge--neutral">Inativo</span>{% endif %}<span class="table-subline">{{ cliente.get_tipo_pessoa_display }}</span></td>
-                            <td class="nowrap {% if not cliente.cpf_cnpj %}celula-vazia{% endif %}" data-label="CPF/CNPJ">{{ cliente.cpf_cnpj|default:"—" }}</td>
-                            <td class="{% if not cliente.email %}celula-vazia{% endif %}" data-label="E-mail">{{ cliente.email|default:"—" }}</td>
-                            <td class="nowrap {% if not cliente.telefone %}celula-vazia{% endif %}" data-label="Telefone">{{ cliente.telefone|default:"—" }}</td>
-                            <td class="actions-col">
-                                <div class="actions-stack actions-stack-inline">
-                                    <a class="ds-icon-btn" href="{% url 'clientes:visualizar' cliente.pk %}" title="Ver">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                        <span class="visually-hidden">Ver</span>
-                                    </a>
+                        <td class="c-nm"><a class="nm" href="{% url 'clientes:visualizar' cliente.pk %}"><b>{{ cliente.nome_razao_social }}</b><span class="t2">{{ cliente.get_tipo_pessoa_display }}</span></a>{% if not cliente.ativo %}<span class="neu">Inativo</span>{% endif %}</td>
+                        <td class="c-doc{% if not cliente.cpf_cnpj %} d{% endif %}">{% if cliente.cpf_cnpj %}{{ cliente.cpf_cnpj }}{% else %}<span class="t2">Sem CPF/CNPJ</span>{% endif %}</td>
+                        <td class="nm{% if not cliente.email %} d{% endif %}">{% if cliente.email %}{{ cliente.email }}{% else %}<span class="t2">Sem e-mail</span>{% endif %}</td>
+                        <td class="c-tel{% if not cliente.telefone %} d{% endif %}">{% if cliente.telefone %}{{ cliente.telefone }}{% else %}<span class="t2">Sem telefone</span>{% endif %}</td>
+                        <td class="acoes">
+                            <div class="tem" data-menu>
+                                <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="cliente-{{ cliente.pk }}" aria-label="Ações de {{ cliente.nome_razao_social }}">{% icone "acoes" %}</button>
+                                <div class="menu" id="cliente-{{ cliente.pk }}" data-menu-lista hidden>
+                                    <a href="{% url 'clientes:visualizar' cliente.pk %}">Ver</a>
                                     {% if user.pode_gerenciar_clientes %}
-                                        <a class="ds-icon-btn" href="{% url 'clientes:editar' cliente.pk %}" title="Editar">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 9.2-9.2a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 15.5 4 20Z"/><path d="M13.5 7.5l3 3"/></svg>
-                                            <span class="visually-hidden">Editar</span>
-                                        </a>
-                                        <a class="ds-icon-btn" href="{% url 'clientes:excluir' cliente.pk %}" title="{% if cliente.ativo %}Inativar{% else %}Reativar{% endif %}">
-                                            {% if cliente.ativo %}
-                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M7.5 7.5v10A2 2 0 0 0 9.5 19.5h5A2 2 0 0 0 16.5 17.5v-10"/><path d="M10 11v4M14 11v4"/></svg>
-                                            {% else %}
-                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
-                                            {% endif %}
-                                            <span class="visually-hidden">{% if cliente.ativo %}Inativar{% else %}Reativar{% endif %}</span>
-                                        </a>
+                                        <a href="{% url 'clientes:editar' cliente.pk %}">Editar</a>
+                                        <a class="sep{% if cliente.ativo %} x{% endif %}" href="{% url 'clientes:excluir' cliente.pk %}">{% if cliente.ativo %}Inativar{% else %}Reativar{% endif %}</a>
                                     {% endif %}
                                 </div>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% include "partials/pagination.html" with page_obj=page_obj %}
     {% else %}
-        <div class="ds-empty">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-            Nenhum cliente encontrado.
+        <div class="nada">
+            <h3>Nenhum cliente encontrado</h3>
+            {% if busca %}
+                <p>Nada com “{{ busca }}”.</p>
+                <a class="b2" href="{% url 'clientes:lista' %}">Limpar filtros</a>
+            {% else %}
+                <p>Cadastre o primeiro ou deixe a IA cadastrar a partir de um memorial.</p>
+                {% if user.pode_gerenciar_clientes %}<a class="b" href="{% url 'clientes:criar' %}">{% icone "mais" %}Novo cliente</a>{% endif %}
+            {% endif %}
         </div>
     {% endif %}
-
-    {% include "partials/pagination.html" with page_obj=page_obj %}
-    <div class="list-footer-toggle">
+    <div class="rod">
         {% if ativo == "inativos" %}
-            <a href="?q={{ busca|urlencode }}&sort={{ sort|urlencode }}">Exibir ativos</a>
+            <a class="lk alvo" href="{% url 'clientes:lista' %}{% querystring ativo=None page=None %}">Exibir ativos</a>
         {% else %}
-            <a href="?q={{ busca|urlencode }}&sort={{ sort|urlencode }}&ativo=inativos">Exibir inativos</a>
+            <a class="lk alvo" href="{% url 'clientes:lista' %}{% querystring ativo="inativos" page=None %}">Exibir inativos</a>
         {% endif %}
     </div>
-</section>
+</div>
 {% endblock %}

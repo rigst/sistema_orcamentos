@@ -1,206 +1,91 @@
 {% extends "base.html" %}
+{% load ui %}
 
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block content %}
-<section>
-    <div class="section-heading page-head">
+{% comment %}Minha empresa (47, 48): os dados das propostas e os padrões dos orçamentos novos.{% endcomment %}
+<div class="cena">
+    <div class="w cab">
         <div>
-            <h2 class="ds-h2">{{ titulo }}</h2>
-            <p>Os dados que aparecem nos teus relatórios e propostas, e os padrões que todo orçamento novo já recebe preenchidos.</p>
+            <h1>{{ titulo }}</h1>
+            <p class="s">Os dados que saem nas propostas e os padrões que todo orçamento novo já recebe.</p>
         </div>
     </div>
-
-    <form method="post" enctype="multipart/form-data" class="form-secoes" data-unsaved-warning="{% if not somente_leitura %}1{% else %}0{% endif %}">
-            {% csrf_token %}
-            {{ form.ativo }}
-            {{ form.concorrencia_atualizado_em }}
-            {% if form.non_field_errors %}
-                <div class="ds-alert ds-alert--danger">
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
+</div>
+<form method="post" enctype="multipart/form-data" class="w form"{% if not somente_leitura %} data-unsaved-warning="1"{% endif %} novalidate>
+    {% csrf_token %}
+    {{ form.ativo }}
+    {{ form.concorrencia_atualizado_em }}
+    {% if form.non_field_errors %}
+        <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
+    {% endif %}
+    {% if not configuracao %}
+        <div class="nota at" role="status">{% icone "info" %}<div><b>Tua empresa ainda não tem cadastro</b>{% if somente_leitura %}Quem administra a empresa preenche estes dados.{% else %}Preencha ao menos o nome para as propostas saírem com teus dados.{% endif %}</div></div>
+    {% elif not somente_leitura %}
+        <div class="nota" role="status">{% icone "info" %}<div>O que mudar aqui passa a valer nos relatórios e nos orçamentos ainda não enviados.</div></div>
+    {% endif %}
+    <fieldset{% if somente_leitura %} disabled{% endif %}>
+        <legend class="vh">{{ titulo }}</legend>
+        <section class="sec">
+            <div><h2>Dados da empresa</h2></div>
+            <div class="g2">
+                {% include "partials/campo.html" with campo=form.nome_empresa rotulo="Nome da empresa (obrigatório)" largo=True %}
+                {% include "partials/campo.html" with campo=form.nome_fantasia largo=True %}
+                {% include "partials/campo.html" with campo=form.cpf_cnpj rotulo="CPF/CNPJ" %}
+                {% include "partials/campo.html" with campo=form.telefone %}
+                {% include "partials/campo.html" with campo=form.email %}
+                {% include "partials/campo.html" with campo=form.site %}
+            </div>
+        </section>
+        <section class="sec">
+            <div><h2>Endereço</h2></div>
+            <div class="g2">
+                {% include "partials/campo.html" with campo=form.cep %}
+                {% include "partials/campo.html" with campo=form.estado rotulo="UF" %}
+                {% include "partials/campo.html" with campo=form.logradouro largo=True %}
+                {% include "partials/campo.html" with campo=form.numero %}
+                {% include "partials/campo.html" with campo=form.complemento %}
+                {% include "partials/campo.html" with campo=form.bairro %}
+                {% include "partials/campo.html" with campo=form.cidade %}
+            </div>
+        </section>
+        <section class="sec">
+            <div><h2>Logo e rodapé</h2></div>
+            <div>
+                <p class="lb" id="rotulo-logo">Logo</p>
+                {% if configuracao.logo %}<img class="logo-atual" src="{% url 'relatorios:configuracao_logo' configuracao.pk %}" alt="Logo atual de {{ configuracao.nome_empresa }}">{% endif %}
+                <div class="up">
+                    <input type="file" name="{{ form.logo.html_name }}" id="{{ form.logo.id_for_label }}" accept="image/png,image/jpeg,image/webp" aria-labelledby="rotulo-logo"{% if form.logo.errors %} aria-invalid="true"{% endif %}>
+                    <label class="b2" for="{{ form.logo.id_for_label }}" data-arquivo-botao>{% if configuracao.logo %}Trocar imagem{% else %}Escolher imagem{% endif %}</label>
+                    <span class="t2" data-arquivo-nome>PNG, JPEG ou WEBP, até 2 MB</span>
                 </div>
-            {% endif %}
-
-            {% if not configuracao and not somente_leitura %}
-                <div class="ds-alert ds-alert--info">
-                    <p>Tua empresa ainda não tem cadastro. Preencha ao menos o nome para os relatórios saírem com teus dados.</p>
-                </div>
-            {% elif configuracao and not somente_leitura %}
-                <div class="ds-alert ds-alert--info">
-                    <p>Alterações aqui passam a valer nos relatórios e nos orçamentos ainda não enviados.</p>
-                </div>
-            {% endif %}
-
-            <fieldset class="form-secoes" {% if somente_leitura %}disabled{% endif %}>
-                <section class="form-secao">
-                    <h3 class="form-secao-titulo">Dados da empresa</h3>
-                    <div class="form-grid">
-                    <div>
-                        <label for="{{ form.nome_empresa.id_for_label }}">Nome da empresa{% if form.nome_empresa.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.nome_empresa }}
-                        {{ form.nome_empresa.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.nome_fantasia.id_for_label }}">Nome fantasia{% if form.nome_fantasia.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.nome_fantasia }}
-                        {{ form.nome_fantasia.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.cpf_cnpj.id_for_label }}">CPF/CNPJ{% if form.cpf_cnpj.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.cpf_cnpj }}
-                        {{ form.cpf_cnpj.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.email.id_for_label }}">E-mail{% if form.email.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.email }}
-                        {{ form.email.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.telefone.id_for_label }}">Telefone{% if form.telefone.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.telefone }}
-                        {{ form.telefone.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.site.id_for_label }}">Site{% if form.site.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.site }}
-                        {{ form.site.errors }}
-                    </div>
-
-                    </div>
-                </section>
-                <section class="form-secao">
-                    <h3 class="form-secao-titulo">Endereço</h3>
-                    <div class="form-grid">
-                    <div>
-                        <label for="{{ form.cep.id_for_label }}">CEP{% if form.cep.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.cep }}
-                        {{ form.cep.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.logradouro.id_for_label }}">Logradouro{% if form.logradouro.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.logradouro }}
-                        {{ form.logradouro.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.numero.id_for_label }}">Número{% if form.numero.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.numero }}
-                        {{ form.numero.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.complemento.id_for_label }}">Complemento{% if form.complemento.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.complemento }}
-                        {{ form.complemento.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.bairro.id_for_label }}">Bairro{% if form.bairro.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.bairro }}
-                        {{ form.bairro.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.cidade.id_for_label }}">Cidade{% if form.cidade.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.cidade }}
-                        {{ form.cidade.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.estado.id_for_label }}">UF{% if form.estado.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.estado }}
-                        {{ form.estado.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.logo.id_for_label }}">Logo{% if form.logo.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {% if configuracao and configuracao.logo %}
-                            <img class="empresa-logo-atual" src="{% url 'relatorios:configuracao_logo' configuracao.pk %}" alt="Logo atual de {{ configuracao.nome_empresa }}">
-                        {% endif %}
-                        {{ form.logo }}
-                        {{ form.logo.errors }}
-                    </div>
-
-                    <div class="full">
-                        <label for="{{ form.rodape_relatorio.id_for_label }}">Rodapé do relatório{% if form.rodape_relatorio.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.rodape_relatorio }}
-                        {{ form.rodape_relatorio.errors }}
-                    </div>
-
-                    </div>
-                </section>
-                <section class="form-secao">
-                    <h3 class="form-secao-titulo">Configurações institucionais</h3>
-                    <div class="form-grid">
-
-                    <div class="full">
-                        <label for="{{ form.dados_bancarios.id_for_label }}">Dados bancários{% if form.dados_bancarios.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.dados_bancarios }}
-                        {{ form.dados_bancarios.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.chave_pix.id_for_label }}">Chave PIX{% if form.chave_pix.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.chave_pix }}
-                        {{ form.chave_pix.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.validade_padrao_proposta.id_for_label }}">Validade padrão da proposta (dias){% if form.validade_padrao_proposta.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.validade_padrao_proposta }}
-                        {{ form.validade_padrao_proposta.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.assinatura_nome.id_for_label }}">Nome da assinatura{% if form.assinatura_nome.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.assinatura_nome }}
-                        {{ form.assinatura_nome.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.assinatura_cargo.id_for_label }}">Cargo da assinatura{% if form.assinatura_cargo.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.assinatura_cargo }}
-                        {{ form.assinatura_cargo.errors }}
-                    </div>
-
-                    <div class="full">
-                        <label for="{{ form.assinatura_contato.id_for_label }}">Contato da assinatura{% if form.assinatura_contato.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.assinatura_contato }}
-                        {{ form.assinatura_contato.errors }}
-                    </div>
-
-                    </div>
-                </section>
-                <section class="form-secao">
-                    <h3 class="form-secao-titulo">Padrões dos orçamentos novos</h3>
-                    <div class="form-grid">
-                    <div class="full">
-                        <label for="{{ form.condicoes_pagamento_padrao.id_for_label }}">{{ form.condicoes_pagamento_padrao.label }}</label>
-                        {{ form.condicoes_pagamento_padrao }}
-                        {{ form.condicoes_pagamento_padrao.errors }}
-                    </div>
-                    <div class="full">
-                        <label for="{{ form.servicos_taxas_inclusos_padrao.id_for_label }}">{{ form.servicos_taxas_inclusos_padrao.label }}</label>
-                        {{ form.servicos_taxas_inclusos_padrao }}
-                        {{ form.servicos_taxas_inclusos_padrao.errors }}
-                    </div>
-
-                    <div class="full">
-                        <label for="{{ form.texto_institucional_memorial.id_for_label }}">Texto institucional do memorial{% if form.texto_institucional_memorial.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ form.texto_institucional_memorial }}
-                        {{ form.texto_institucional_memorial.errors }}
-                    </div>
-                    </div>
-                </section>
-            </fieldset>
-
-            {% if not somente_leitura %}
-                <div class="form-acoes">
-                    <button class="ds-btn ds-btn--solid" type="submit" title="Salvar empresa" aria-label="Salvar empresa">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5Z"/><path d="M8 4.5v5h8v-5"/><path d="M9 15h6"/></svg>
-                        <span>Salvar empresa</span>
-                    </button>
-                </div>
-            {% endif %}
-        </form>
-</section>
+                {% for erro in form.logo.errors %}<p class="er" role="alert">{{ erro }}</p>{% endfor %}
+                {% if configuracao.logo and not somente_leitura %}<label class="ck" for="{{ form.logo.html_name }}-clear_id"><input type="checkbox" name="{{ form.logo.html_name }}-clear" id="{{ form.logo.html_name }}-clear_id">Remover a logo atual</label>{% endif %}
+                <div class="espaco"></div>
+                {% include "partials/campo.html" with campo=form.rodape_relatorio rotulo="Rodapé do relatório" %}
+            </div>
+        </section>
+        <section class="sec">
+            <div><h2>Pagamento</h2></div>
+            <div class="g2">
+                {% include "partials/campo.html" with campo=form.chave_pix rotulo="Chave PIX" %}
+                {% include "partials/campo.html" with campo=form.validade_padrao_proposta rotulo="Validade da proposta (dias)" %}
+                {% include "partials/campo.html" with campo=form.dados_bancarios largo=True %}
+                {% include "partials/campo.html" with campo=form.condicoes_pagamento_padrao largo=True %}
+                {% include "partials/campo.html" with campo=form.servicos_taxas_inclusos_padrao largo=True %}
+            </div>
+        </section>
+        <section class="sec">
+            <div><h2>Assinatura e memorial</h2></div>
+            <div class="g2">
+                {% include "partials/campo.html" with campo=form.assinatura_nome %}
+                {% include "partials/campo.html" with campo=form.assinatura_cargo %}
+                {% include "partials/campo.html" with campo=form.assinatura_contato largo=True %}
+                {% include "partials/campo.html" with campo=form.texto_institucional_memorial largo=True %}
+            </div>
+        </section>
+    </fieldset>
+    {% if not somente_leitura %}<div class="pe"><button class="b" type="submit">Salvar empresa</button></div>{% endif %}
+</form>
 {% endblock %}
