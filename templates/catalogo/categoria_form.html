@@ -37,7 +37,7 @@
             {% for erro in form.cor.errors %}<p class="er">{{ erro }}</p>{% endfor %}
             <div class="cores" role="radiogroup" aria-labelledby="rotulo-cor">
                 {% for valor, rotulo in form.fields.cor.choices %}{% if valor %}
-                    <label title="{{ rotulo }}" style="--opcao-cor: {{ valor }};"><input type="radio" name="cor" value="{{ valor }}" aria-label="{{ rotulo }}"{% if form.cor.value == valor %} checked{% endif %}><i></i></label>
+                    <label title="{{ rotulo }}" style="--opcao-cor: {{ valor }};"><input type="radio" name="cor" value="{{ valor }}" aria-label="{{ rotulo }}"{% if form.cor.value == valor %} checked{% endif %}></label>
                 {% endif %}{% endfor %}
             </div>
             <p class="lb espaco" id="rotulo-icone">Ícone</p>

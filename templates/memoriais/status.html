@@ -19,7 +19,7 @@
             {% if importacao.arquivo_nome %}<p class="s">{{ importacao.arquivo_nome }}</p>{% endif %}
             <div id="memorial-status" role="status" data-poll-url="{% url 'memoriais:status' orcamento.pk importacao.pk %}">{% include "memoriais/partials/status.html" %}</div>
         </div>
-        <div class="bl" aria-hidden="true">{% if user.nome_empresa %}<b>{{ user.nome_empresa }}</b>{% endif %}<div class="linhas">{% for _ in "0123456789" %}<p></p>{% endfor %}</div></div>
+        <div class="bl" aria-hidden="true">{% if user.nome_empresa %}<b>{{ user.nome_empresa }}</b>{% endif %}<div class="linhas">{% for _ in "0123456789" %}<hr>{% endfor %}</div></div>
     </div>
 {% elif importacao.status == "erro" %}
     <div class="cena">
