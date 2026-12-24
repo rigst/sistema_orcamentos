@@ -1,25 +1,12 @@
-{% load br_format %}
-<div class="item-builder-preview">
-    <span class="preview-label">Prévia</span>
+{% load br_format %}{% comment %}Prévia do item calculada no servidor (item_preview). A janela refaz o subtotal no navegador; esta é a conta que vale.{% endcomment %}
+<div class="previa" role="status">
     {% if item_preview %}
-        <strong>{{ item_preview.subtotal|brl }}</strong>
-        <small>Base: {{ item_preview.quantidade|decimal_br }} x {{ item_preview.valor_unitario|brl }}</small>
-        {% if item_preview.item_catalogo and item_preview.item_catalogo.categoria %}
-            <small>
-                <span class="category-chip category-chip-inline" style="--category-color: {{ item_preview.item_catalogo.categoria.cor }};">
-                    <span class="category-chip-dot"></span>
-                    {{ item_preview.item_catalogo.categoria.nome }}
-                </span>
-            </small>
-        {% endif %}
-        {% if item_preview.divergencias_catalogo %}
-            <small class="preview-warning">Item personalizado em relação ao catálogo: {{ item_preview.divergencias_catalogo|join:", " }}.</small>
-        {% endif %}
-        {% if erro_validacao_preview %}
-            <small class="preview-warning">{{ erro_validacao_preview }}</small>
-        {% endif %}
+        <p><span class="t2">Subtotal do item</span> <span class="v">{{ item_preview.subtotal|brl }}</span></p>
+        <p class="t2">{{ item_preview.quantidade|decimal_br }} x {{ item_preview.valor_unitario|brl }}{% if item_preview.item_catalogo.categoria %}, {{ item_preview.item_catalogo.categoria.nome }}{% endif %}</p>
+        {% if item_preview.divergencias_catalogo %}<p class="er">Diferente do catálogo: {{ item_preview.divergencias_catalogo|join:", " }}.</p>{% endif %}
+        {% if erro_validacao_preview %}<p class="er">{{ erro_validacao_preview }}</p>{% endif %}
     {% else %}
-        <strong>R$ 0,00</strong>
-        <small>Preencha quantidade e valor para visualizar o cálculo.</small>
+        <p><span class="t2">Subtotal do item</span> <span class="v">R$ 0,00</span></p>
+        <p class="t2">Preencha quantidade e valor para ver a conta.</p>
     {% endif %}
 </div>

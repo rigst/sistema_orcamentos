@@ -16,10 +16,14 @@ def _templates():
     return sorted(TEMPLATES.rglob("*.html"))
 
 
-def _com_includes(texto: str) -> str:
-    """O template com os parciais que ele inclui (um nível basta)."""
+def _com_includes(texto: str, nivel: int = 3) -> str:
+    """O template com os parciais que ele inclui, e os que esses incluem."""
+    if nivel == 0:
+        return texto
     incluidos = re.findall(r'{% include "([^"]+)"', texto)
-    return texto + "".join((TEMPLATES / nome).read_text() for nome in incluidos)
+    return texto + "".join(
+        _com_includes((TEMPLATES / nome).read_text(), nivel - 1) for nome in incluidos
+    )
 
 
 class IdentificacaoTests(SimpleTestCase):

@@ -137,12 +137,12 @@ def test_catalogo_filtra_pela_categoria_e_cria_categoria_no_modal(
     entrar(page, live_server, admin, client)
     page.goto(f"{live_server.url}/catalogo/itens/")
 
-    page.locator("a.catalogo-categoria", has_text="Iluminação").click()
+    page.locator("nav.ca a", has_text="Iluminação").click()
     page.wait_for_load_state()
     assert page.get_by_text("Refletor LED").first.is_visible()
     assert page.get_by_text("Caixa de som").count() == 0
 
-    page.get_by_role("link", name="+ Categoria").click()
+    page.get_by_role("link", name="Nova categoria").click()
     page.locator("#panel-modal input[name='nome']").fill("Mobiliário")
     page.locator("#panel-modal button[type='submit']").click()
     page.wait_for_function("() => document.body.innerText.includes('Mobiliário')")

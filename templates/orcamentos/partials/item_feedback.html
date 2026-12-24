@@ -1,5 +1,1 @@
-{% if mensagem %}
-    <div class="panel item-feedback-success">
-        <p>{{ mensagem }}</p>
-    </div>
-{% endif %}
+{% load ui %}{% if mensagem %}<div class="nota ok" role="status">{% icone "ok" %}<div>{{ mensagem }}</div></div>{% endif %}

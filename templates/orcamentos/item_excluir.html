@@ -1,32 +1,9 @@
-{% extends "base.html" %}
-
+{% extends "partials/confirmacao.html" %}
 {% block title %}Excluir item{% endblock %}
-
-{% block content %}
-<section>
-    <div class="section-heading">
-        <div>
-            <h2 class="ds-h2">Excluir item</h2>
-            <p>Confirme a remoção do item antes de atualizar o orçamento.</p>
-        </div>
-        <div class="inline-actions">
-            <a class="ds-icon-btn" href="{{ retorno_edicao_url }}" title="Voltar" aria-label="Voltar">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                <span class="visually-hidden">Voltar</span>
-            </a>
-        </div>
-    </div>
-
-    <div class="form-secao confirmacao">
-        <p>Tem certeza que deseja excluir o item <strong>{{ item.nome }}</strong> do orçamento <strong>{{ orcamento.numero }}</strong>?</p>
-
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-acoes">
-                <a class="ds-btn ds-btn--ghost" href="{{ retorno_edicao_url }}">Cancelar</a>
-                <button class="ds-btn ds-btn--solid" type="submit">Excluir item</button>
-            </div>
-        </form>
-    </div>
-</section>
-{% endblock %}
+{% block volta_url %}{{ retorno_edicao_url }}{% endblock %}
+{% block volta_texto %}Voltar ao orçamento{% endblock %}
+{% block titulo_conf %}Excluir item{% endblock %}
+{% block texto_conf %}O item <b>{{ item.nome }}</b> sai do orçamento {{ orcamento.numero }} e o total é refeito.{% endblock %}
+{% block cancelar_url %}{{ retorno_edicao_url }}{% endblock %}
+{% block botao_classe %}b3{% endblock %}
+{% block botao_conf %}Excluir item{% endblock %}

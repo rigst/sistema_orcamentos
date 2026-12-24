@@ -1,157 +1,142 @@
 {% extends "base.html" %}
-{% load br_format querystring catalogo_icones %}
+{% load static br_format querystring catalogo_icones orcamento_ui ui %}
 
 {% block title %}Catálogo{% endblock %}
+{% block body_class %}cat{% endblock %}
 
 {% block content %}
-<section>
-    <div class="section-heading page-head">
+{% comment %}
+  Catálogo (telas 35 a 42). Agrupado por categoria só na ordem "por
+  categoria": o título do grupo se repete no começo da página seguinte. Nas
+  outras ordens, lista corrida com o ícone na linha. Janelas de item e de
+  categoria abrem por cima (data-open-panel-modal); sem JavaScript, os links
+  levam às páginas.
+{% endcomment %}
+{% with gerencia=user.pode_gerenciar_catalogo %}
+<div class="cena">
+    <div class="w cab">
         <div>
-            <h2 class="ds-h2">Catálogo</h2>
-            <p>Categorias e itens que tu usa nos orçamentos, com unidade e valor padrão.</p>
+            <h1>Catálogo</h1>
+            <p class="s">O preço padrão de cada item que entra nos orçamentos.</p>
         </div>
-        <div class="inline-actions">
-            {% if user.pode_gerenciar_catalogo %}
-                <a class="ds-btn ds-btn--ghost ds-btn--sm" href="{% url 'catalogo:item_importar_excel' %}" title="Importar Excel" aria-label="Importar Excel">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 18h14"/></svg>
-                    <span>Importar Excel</span>
-                </a>
-            {% endif %}
-            <a class="ds-btn ds-btn--ghost ds-btn--sm" href="{% url 'catalogo:item_exportar_excel' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}" title="Exportar Excel" aria-label="Exportar Excel">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V6"/><path d="m8 10 4-4 4 4"/><path d="M5 18h14"/></svg>
-                <span>Exportar Excel</span>
-            </a>
-            {% if user.pode_gerenciar_catalogo %}
-                <a class="ds-btn ds-btn--solid" href="{% url 'catalogo:item_criar' %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:item_criar' %}" title="Novo item" aria-label="Novo item">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                    <span>Novo item</span>
-                </a>
-            {% endif %}
+        <div class="ac">
+            {% if gerencia %}<a class="b2" href="{% url 'catalogo:item_importar_excel' %}">Importar Excel</a>{% endif %}
+            <a class="b2" href="{% url 'catalogo:item_exportar_excel' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">Exportar Excel</a>
+            {% if gerencia %}<a class="b" href="{% url 'catalogo:item_criar' %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:item_criar' %}">{% icone "mais" %}Novo item</a>{% endif %}
         </div>
     </div>
-
-    <nav class="catalogo-categorias" aria-label="Categorias">
-        <a class="catalogo-categoria{% if not categoria %} is-ativa{% endif %}" href="?q={{ busca|urlencode }}&sort={{ sort|urlencode }}"{% if not categoria %} aria-current="true"{% endif %}>
-            Todas <span class="catalogo-categoria-conta">{{ total_itens_ativos }}</span>
-        </a>
+</div>
+<div class="w g">
+    <nav class="ca d" aria-label="Categorias">
+        <a href="?{% if busca %}q={{ busca|urlencode }}&amp;{% endif %}sort={{ sort|urlencode }}"{% if not categoria_atual %} aria-current="true"{% endif %}><span class="ic">{% icone_por_chave "caixa" %}</span>Todas<span class="t2">{{ total_itens_ativos }}</span></a>
         {% for categoria_obj in categorias %}
-            <span class="catalogo-categoria-grupo">
-                <a class="catalogo-categoria{% if categoria_atual.pk == categoria_obj.pk %} is-ativa{% endif %}" href="?categoria={{ categoria_obj.pk }}&q={{ busca|urlencode }}&sort={{ sort|urlencode }}" style="--category-color: {{ categoria_obj.cor }};"{% if categoria_atual.pk == categoria_obj.pk %} aria-current="true"{% endif %}>
-                    <span class="catalogo-categoria-icone" aria-hidden="true">{% icone_categoria categoria_obj rotulo=False %}</span>
-                    {{ categoria_obj.nome }} <span class="catalogo-categoria-conta">{{ categoria_obj.itens_count }}</span>
-                </a>
-                {% if user.pode_gerenciar_catalogo %}
-                    <a class="catalogo-categoria-editar" href="{% url 'catalogo:categoria_editar' categoria_obj.pk %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:categoria_editar' categoria_obj.pk %}" title="Editar categoria {{ categoria_obj.nome }}" aria-label="Editar categoria {{ categoria_obj.nome }}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 9.2-9.2a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 15.5 4 20Z"/></svg>
-                    </a>
-                {% endif %}
-            </span>
+            <a href="?categoria={{ categoria_obj.pk }}{% if busca %}&amp;q={{ busca|urlencode }}{% endif %}&amp;sort={{ sort|urlencode }}"{% if categoria_atual.pk == categoria_obj.pk %} aria-current="true"{% endif %}><span class="ic" style="--cor: {{ categoria_obj.cor }};">{% icone_categoria categoria_obj rotulo=False %}</span>{{ categoria_obj.nome }}<span class="t2">{{ categoria_obj.itens_count }}</span></a>
         {% endfor %}
-        {% if user.pode_gerenciar_catalogo %}
-            <a class="catalogo-categoria catalogo-categoria--nova" href="{% url 'catalogo:categoria_criar' %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:categoria_criar' %}">+ Categoria</a>
-        {% endif %}
+        {% if gerencia %}<a class="lk" href="{% url 'catalogo:categoria_criar' %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:categoria_criar' %}">Nova categoria</a>{% endif %}
     </nav>
+    <div>
+        <form method="get" class="tl" role="search" aria-label="Filtrar o catálogo" data-autosubmit>
+            <span class="bu">{% icone "buscar" %}<input type="search" name="q" aria-label="Buscar código ou nome" placeholder="Buscar código ou nome" value="{{ busca }}"></span>
+            <select name="categoria" aria-label="Categoria" class="m">
+                <option value="">Todas as categorias</option>
+                {% for categoria_obj in categorias %}<option value="{{ categoria_obj.pk }}"{% if categoria_atual.pk == categoria_obj.pk %} selected{% endif %}>{{ categoria_obj.nome }}</option>{% endfor %}
+            </select>
+            <select name="sort" aria-label="Ordenar">
+                <option value="categoria"{% if sort == "categoria" %} selected{% endif %}>Ordenar por categoria</option>
+                <option value="nome"{% if sort == "nome" %} selected{% endif %}>Ordenar por nome</option>
+                <option value="codigo"{% if sort == "codigo" %} selected{% endif %}>Ordenar por código</option>
+                <option value="preco_maior"{% if sort == "preco_maior" %} selected{% endif %}>Maior valor</option>
+                <option value="preco_menor"{% if sort == "preco_menor" %} selected{% endif %}>Menor valor</option>
+                <option value="recentes"{% if sort == "recentes" %} selected{% endif %}>Mais recentes</option>
+            </select>
+            {% if ativo == "inativos" %}<input type="hidden" name="ativo" value="inativos">{% endif %}
+            <noscript><button class="b2" type="submit">Filtrar</button></noscript>
+        </form>
 
-    {% if categoria_atual %}
-        <div class="catalogo-categoria-info">
-            <p>{% if categoria_atual.descricao %}{{ categoria_atual.descricao }}{% else %}Itens da categoria {{ categoria_atual.nome }}.{% endif %}</p>
-            {% if user.pode_gerenciar_catalogo %}
-                <a class="ds-btn ds-btn--ghost ds-btn--sm" href="{% url 'catalogo:categoria_excluir' categoria_atual.pk %}">Inativar categoria</a>
-            {% endif %}
-        </div>
-    {% endif %}
+        {% if categoria_atual %}
+            <div class="sobre">
+                <p class="t2">{{ categoria_atual.descricao|default:"Sem descrição." }}</p>
+                {% if gerencia %}
+                    <div class="ac">
+                        <a class="lk alvo" href="{% url 'catalogo:categoria_editar' categoria_atual.pk %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:categoria_editar' categoria_atual.pk %}">Editar</a>
+                        <a class="lk alvo" href="{% url 'catalogo:categoria_excluir' categoria_atual.pk %}">Inativar</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
 
-    <form method="get" class="ds-toolbar">
-        <input aria-label="Buscar itens do catálogo" class="ds-input" type="text" name="q" placeholder="Buscar por código, nome ou categoria" value="{{ busca }}">
-        <input type="hidden" name="categoria" value="{{ categoria }}">
-        <select aria-label="Ordenar itens" name="sort">
-            <option value="nome" {% if sort == "nome" %}selected{% endif %}>Ordenar por nome</option>
-            <option value="codigo" {% if sort == "codigo" %}selected{% endif %}>Ordenar por código</option>
-            <option value="categoria" {% if sort == "categoria" %}selected{% endif %}>Ordenar por categoria</option>
-            <option value="preco_maior" {% if sort == "preco_maior" %}selected{% endif %}>Maior valor</option>
-            <option value="preco_menor" {% if sort == "preco_menor" %}selected{% endif %}>Menor valor</option>
-            <option value="recentes" {% if sort == "recentes" %}selected{% endif %}>Mais recentes</option>
-        </select>
-        <button class="ds-icon-btn" type="submit" title="Buscar itens" aria-label="Buscar itens">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
-            <span class="visually-hidden">Buscar itens</span>
-        </button>
-    </form>
-
-    {% if itens %}
-        <div class="ds-table-wrap">
-            <table class="ds-table">
-                <thead>
+        {% if itens %}
+            <table class="lista">
+                <thead class="vh">
                     <tr>
-                        <th class="col-marca"><span class="visually-hidden">Categoria</span></th>
+                        <th class="c-ic">Categoria</th>
                         <th>Item</th>
-                        <th>Código</th>
-                        <th>Categoria</th>
-                        <th>Valor padrão</th>
-                        <th class="actions-col">Ações</th>
+                        <th class="c-cod">Código</th>
+                        <th class="c-v n">Valor padrão</th>
+                        <th class="acoes">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for item in itens %}
+                        {% if sort == "categoria" %}{% ifchanged item.categoria_id %}
+                            <tr class="gr"><th colspan="5" scope="rowgroup"><span class="ic"{% if item.categoria %} style="--cor: {{ item.categoria.cor }};"{% endif %}>{% if item.categoria %}{% icone_categoria item.categoria rotulo=False %}{% else %}{% icone_por_chave "caixa" %}{% endif %}</span>{{ item.categoria.nome|default:"Sem categoria" }}</th></tr>
+                        {% endifchanged %}{% endif %}
                         <tr>
-                            <td class="col-marca">
-                                {% if item.categoria %}<span class="item-icone" style="--category-color: {{ item.categoria.cor }};">{% icone_categoria item.categoria rotulo=False %}</span>{% else %}<span class="item-icone item-icone--sem">{% icone_por_chave "caixa" %}</span>{% endif %}
-                            </td>
-                            <td class="col-principal"><strong>{{ item.nome }}</strong>{% if not item.ativo %} <span class="ds-badge ds-badge--neutral">Inativo</span>{% endif %}</td>
-                            <td data-label="Código">{{ item.codigo|default:"—" }}</td>
-                            <td data-label="Categoria">{{ item.categoria.nome|default:"Sem categoria" }}</td>
-                                <td class="money col-destaque">{{ item.valor_unitario_padrao|brl }} <span class="value-unit">/ {{ item.get_unidade_medida_display }}</span></td>
-                                <td class="actions-col">
-                                    <div class="actions-stack actions-stack-inline">
-                                        <a class="ds-icon-btn" href="{% url 'catalogo:item_visualizar' item.pk %}" title="Ver">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                            <span class="visually-hidden">Ver</span>
-                                        </a>
-                                        {% if user.pode_gerenciar_catalogo %}
-                                            <a class="ds-icon-btn" href="{% url 'catalogo:item_editar' item.pk %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:item_editar' item.pk %}" title="Editar">
-                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 9.2-9.2a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 15.5 4 20Z"/><path d="M13.5 7.5l3 3"/></svg>
-                                                <span class="visually-hidden">Editar</span>
-                                            </a>
-                                            <a class="ds-icon-btn" href="{% url 'catalogo:item_excluir' item.pk %}" title="{% if item.ativo %}Inativar{% else %}Reativar{% endif %}">
-                                                {% if item.ativo %}
-                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M7.5 7.5v10A2 2 0 0 0 9.5 19.5h5A2 2 0 0 0 16.5 17.5v-10"/><path d="M10 11v4M14 11v4"/></svg>
-                                                {% else %}
-                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
-                                                {% endif %}
-                                                <span class="visually-hidden">{% if item.ativo %}Inativar{% else %}Reativar{% endif %}</span>
-                                            </a>
+                            <td class="c-ic">{% if sort != "categoria" %}{% if item.categoria %}<span class="ic" style="--cor: {{ item.categoria.cor }};">{% icone_categoria item.categoria %}</span>{% else %}<span class="ic">{% icone_por_chave "caixa" "Sem categoria" %}</span>{% endif %}{% endif %}</td>
+                            <td class="c-nm"><a class="nm" href="{% url 'catalogo:item_visualizar' item.pk %}"><b>{{ item.nome }}</b></a>{% if not item.ativo %}<span class="neu">Inativo</span>{% endif %}</td>
+                            <td class="c-cod t2">{{ item.codigo }}</td>
+                            <td class="c-v n"><span class="v">{{ item.valor_unitario_padrao|brl }}</span> <span class="t2">por {{ item|unidade_curta }}</span></td>
+                            <td class="acoes">
+                                <div class="tem" data-menu>
+                                    <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="item-cat-{{ item.pk }}" aria-label="Ações de {{ item.nome }}">{% icone "acoes" %}</button>
+                                    <div class="menu" id="item-cat-{{ item.pk }}" data-menu-lista hidden>
+                                        <a href="{% url 'catalogo:item_visualizar' item.pk %}">Ver</a>
+                                        {% if gerencia %}
+                                            <a href="{% url 'catalogo:item_editar' item.pk %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:item_editar' item.pk %}">Editar</a>
+                                            <a class="sep{% if item.ativo %} x{% endif %}" href="{% url 'catalogo:item_excluir' item.pk %}">{% if item.ativo %}Inativar{% else %}Reativar{% endif %}</a>
                                         {% endif %}
                                     </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
                 </tbody>
             </table>
-        </div>
-    {% else %}
-        <div class="ds-empty">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-            Nenhum item encontrado.
-        </div>
-    {% endif %}
-
-    {% include "partials/pagination.html" with page_obj=page_obj %}
-    {% if categorias_inativas %}
-        <details class="catalogo-inativas">
-            <summary>Categorias inativas ({{ categorias_inativas|length }})</summary>
-            <ul>
-                {% for inativa in categorias_inativas %}
-                    <li>{{ inativa.nome }}{% if user.pode_gerenciar_catalogo %} · <a href="{% url 'catalogo:categoria_excluir' inativa.pk %}">Reativar</a>{% endif %}</li>
-                {% endfor %}
-            </ul>
-        </details>
-    {% endif %}
-    <div class="list-footer-toggle">
-        {% if ativo == "inativos" %}
-            <a href="?q={{ busca|urlencode }}&categoria={{ categoria|urlencode }}&sort={{ sort|urlencode }}">Exibir ativos</a>
+            {% include "partials/pagination.html" with page_obj=page_obj %}
         {% else %}
-            <a href="?q={{ busca|urlencode }}&categoria={{ categoria|urlencode }}&sort={{ sort|urlencode }}&ativo=inativos">Exibir inativos</a>
+            <div class="nada">
+                <h3>Nenhum item encontrado</h3>
+                {% if busca or categoria_atual %}
+                    <p>Nada nos filtros escolhidos.</p>
+                    <a class="b2" href="{% url 'catalogo:item_lista' %}">Limpar filtros</a>
+                {% else %}
+                    <p>{% if gerencia %}Cadastre um a um ou traga tua planilha de preços pronta.{% else %}O catálogo da empresa ainda está vazio.{% endif %}</p>
+                    {% if gerencia %}
+                        <div class="ac">
+                            <a class="b2" href="{% url 'catalogo:item_importar_excel' %}">Importar Excel</a>
+                            <a class="b" href="{% url 'catalogo:item_criar' %}" data-open-panel-modal="1" data-panel-url="{% url 'catalogo:item_criar' %}">{% icone "mais" %}Novo item</a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
         {% endif %}
+
+        <div class="rod">
+            {% if ativo == "inativos" %}
+                <a class="lk alvo" href="{% url 'catalogo:item_lista' %}{% querystring ativo=None page=None %}">Exibir ativos</a>
+            {% else %}
+                <a class="lk alvo" href="{% url 'catalogo:item_lista' %}{% querystring ativo="inativos" page=None %}">Exibir inativos</a>
+            {% endif %}
+            {% if categorias_inativas %}
+                <details>
+                    <summary>Categorias inativas ({{ categorias_inativas|length }})</summary>
+                    {% for inativa in categorias_inativas %}
+                        <p>{{ inativa.nome }}{% if gerencia %} <a class="lk alvo" href="{% url 'catalogo:categoria_excluir' inativa.pk %}">Reativar</a>{% endif %}</p>
+                    {% endfor %}
+                </details>
+            {% endif %}
+        </div>
     </div>
-</section>
+</div>
+{% endwith %}
 {% endblock %}

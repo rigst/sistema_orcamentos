@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+  Molde único de confirmação (telas 24 a 26): inativar, reativar e excluir
+  orçamento, item, item do catálogo, categoria e cliente. Voltar à
+  esquerda, a ação à direita. Cada tela preenche os blocos.
+{% endcomment %}
+{% block body_class %}conf{% endblock %}
+{% block content %}
+<div class="cena">
+    <a class="bk" href="{% block volta_url %}{% endblock %}">{% icone "voltar" %}{% block volta_texto %}Voltar{% endblock %}</a>
+    <div class="jan">
+        <h1>{% block titulo_conf %}{% endblock %}</h1>
+        <p>{% block texto_conf %}{% endblock %}</p>
+        <form method="post" class="pe">
+            {% csrf_token %}
+            <a class="b2" href="{% block cancelar_url %}{% endblock %}">Cancelar</a>
+            <button class="{% block botao_classe %}b{% endblock %}" type="submit">{% block botao_conf %}{% endblock %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,32 +1,8 @@
-{% extends "base.html" %}
-
-{% block title %}{% if item.ativo %}Inativar item{% else %}Reativar item{% endif %}{% endblock %}
-
-{% block content %}
-<section>
-    <div class="section-heading">
-        <div>
-            <h2 class="ds-h2">{% if item.ativo %}Inativar item{% else %}Reativar item{% endif %}</h2>
-            <p>Revise a operação antes de confirmar a alteração do status.</p>
-        </div>
-        <div class="inline-actions">
-            <a class="ds-icon-btn" href="{% url 'catalogo:item_lista' %}" title="Voltar" aria-label="Voltar">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                <span class="visually-hidden">Voltar</span>
-            </a>
-        </div>
-    </div>
-
-    <div class="form-secao confirmacao">
-        <p>Tem certeza que deseja {{ acao }} o item <strong>{{ item.nome }}</strong>?</p>
-
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-acoes">
-                <a class="ds-btn ds-btn--ghost" href="{% url 'catalogo:item_lista' %}">Cancelar</a>
-                <button class="ds-btn ds-btn--solid" type="submit">{{ acao|capfirst }}</button>
-            </div>
-        </form>
-    </div>
-</section>
-{% endblock %}
+{% extends "partials/confirmacao.html" %}
+{% block title %}{{ acao|capfirst }} item{% endblock %}
+{% block volta_url %}{% url 'catalogo:item_lista' %}{% endblock %}
+{% block volta_texto %}Voltar para o catálogo{% endblock %}
+{% block titulo_conf %}{{ acao|capfirst }} item{% endblock %}
+{% block texto_conf %}{% if item.ativo %}O item <b>{{ item.nome }}</b> sai da lista de ativos do catálogo. Dá para reativar depois.{% else %}O item <b>{{ item.nome }}</b> volta para a lista de ativos do catálogo.{% endif %}{% endblock %}
+{% block cancelar_url %}{% url 'catalogo:item_lista' %}{% endblock %}
+{% block botao_conf %}{{ acao|capfirst }} item{% endblock %}

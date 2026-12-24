@@ -40,7 +40,9 @@ def obter_queryset_itens_catalogo(request):
         "preco_menor": "valor_unitario_padrao",
         "recentes": "-atualizado_em",
     }
-    itens = itens.order_by(ordenacoes.get(ordenar, "nome"))
+    # Nome e pk desempatam: na ordem por categoria, os itens de cada grupo
+    # saem em ordem alfabética e a paginação não troca linhas de lugar.
+    itens = itens.order_by(ordenacoes.get(ordenar, "nome"), "nome", "pk")
     if busca:
         itens = filter_ranked_search(
             itens,
@@ -223,12 +225,7 @@ def item_visualizar(request, pk):
     item = get_object_or_404(
         queryset_da_empresa(ItemCatalogo.objects.select_related("categoria"), request.user), pk=pk
     )
-    form = ItemCatalogoForm(instance=item, user=request.user)
-    return render(
-        request,
-        "catalogo/item_form.html",
-        {"form": form, "titulo": "Item do catálogo", "item": item, "somente_leitura": True},
-    )
+    return render(request, "catalogo/item_ver.html", {"item": item})
 
 
 @require_capability("pode_gerenciar_catalogo")
