@@ -1,156 +1,72 @@
 {% extends "base.html" %}
-{% load br_format catalogo_icones %}
+{% load static ui %}
 
-{% block title %}Relatório do Orçamento{% endblock %}
+{% block title %}Relatórios · {{ orcamento.numero }}{% endblock %}
+{% block body_class %}rel{% endblock %}
 
 {% block content %}
-<section>
-    <div class="section-heading page-head">
-        <div>
-            <a class="page-back" href="{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}{% url 'orcamentos:editar' orcamento.pk %}{% else %}{% url 'orcamentos:visualizar' orcamento.pk %}{% endif %}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                Voltar ao orçamento
-            </a>
-            <h2 class="ds-h2">Relatório do orçamento {{ orcamento.numero }}</h2>
-            <p>Exporte documentos profissionais em PDF, Excel ou Word com base no estado atual do orçamento.</p>
+{% comment %}
+  As oito opções ficam num formulário só, com as duas abas sempre no HTML: a
+  view grava as oito a cada envio e a que não vier vira falsa. A aba fora de
+  uso ganha `hidden` pelo JavaScript; sem ele as duas aparecem, e o botão
+  "Salvar opções" envia tudo.
+{% endcomment %}
+<div class="duo" data-relatorios>
+    <div class="op">
+        <a class="bk t2" href="{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}{% url 'orcamentos:editar' orcamento.pk %}{% else %}{% url 'orcamentos:visualizar' orcamento.pk %}{% endif %}">{% icone "voltar" %}Voltar ao orçamento</a>
+        <h1>Relatórios</h1>
+        <p class="t2">{{ alerta_status.detalhe }}</p>
+        {% if not configuracao %}
+            <div class="nota at" role="status">{% icone "info" %}<div>O PDF sai sem o cabeçalho da empresa.{% if user.pode_visualizar_relatorios %} <a class="lk" href="{% url 'relatorios:minha_empresa' %}">Preencher Minha empresa</a>{% endif %}</div></div>
+        {% endif %}
+
+        <div class="sg" role="tablist" aria-label="Documento">
+            <button type="button" role="tab" id="aba-rel-orcamento" aria-controls="painel-rel-orcamento" aria-selected="true" data-aba-rel="orcamento">Orçamento</button>
+            <button type="button" role="tab" id="aba-rel-memorial" aria-controls="painel-rel-memorial" aria-selected="false" tabindex="-1" data-aba-rel="memorial">Memorial</button>
         </div>
-    </div>
 
-    <div class="report-status-card report-status-{{ alerta_status.nivel }}">
-        <strong>{{ alerta_status.titulo }}</strong>
-        <p>{{ alerta_status.detalhe }}</p>
-    </div>
-
-    <div class="editor-grid">
-        <div class="form-secao">
-            <h3 class="form-secao-titulo">Resumo do documento</h3>
-            {% if configuracao and configuracao.logo %}
-                <div class="report-logo-card">
-                    <img src="{% url 'relatorios:configuracao_logo' configuracao.pk %}" alt="Logo da empresa" class="report-logo">
-                </div>
-            {% endif %}
-            <div class="report-summary-grid">
-                <div>
-                    <span class="preview-label">Cliente</span>
-                    <p>{{ orcamento.cliente_exibicao }}</p>
-                </div>
-                <div>
-                    <span class="preview-label">Status</span>
-                    <p>{{ orcamento.get_status_display }}</p>
-                </div>
-                <div>
-                    <span class="preview-label">Emissão</span>
-                    <p>{{ orcamento.data_emissao }}</p>
-                </div>
-                <div>
-                    <span class="preview-label">Validade</span>
-                    <p>{{ orcamento.validade_em|default:"-" }}</p>
-                </div>
-                <div>
-                    <span class="preview-label">Subtotal</span>
-                    <p class="money">{{ orcamento.subtotal_itens|brl }}</p>
-                </div>
-                <div>
-                    <span class="preview-label">Total final</span>
-                    <p class="money">{{ orcamento.total_final|brl }}</p>
-                </div>
-            </div>
-
-            {% if subtotais_categoria %}
-                <div class="report-meta-card">
-                    <span class="preview-label">Subtotais por categoria</span>
-                    {% for grupo in subtotais_categoria %}
-                        <p>
-                            <span class="item-icone item-icone--sm" style="--category-color: {{ grupo.categoria_cor }};">{% if grupo.categoria_id %}{% icone_por_chave grupo.categoria_icone %}{% else %}{% icone_por_chave "caixa" %}{% endif %}</span>
-                            <span>{{ grupo.categoria_nome }}</span>
-                            <strong class="money">{{ grupo.subtotal|brl }}</strong>
-                        </p>
+        {% if user.pode_gerenciar_orcamentos %}
+            <form method="post" id="form-opcoes" data-opcoes-relatorio>
+                {% csrf_token %}
+                <div role="tabpanel" id="painel-rel-orcamento" aria-labelledby="aba-rel-orcamento" data-painel-rel="orcamento">
+                <fieldset>
+                    <legend class="vh">Opções do PDF do orçamento</legend>
+                    {% for nome, rotulo, marcada in opcoes_orcamento %}
+                        <label class="ck" for="id_{{ nome }}"><input type="checkbox" id="id_{{ nome }}" name="{{ nome }}"{% if marcada %} checked{% endif %}>{{ rotulo }}</label>
                     {% endfor %}
+                </fieldset>
                 </div>
-            {% endif %}
+                <div role="tabpanel" id="painel-rel-memorial" aria-labelledby="aba-rel-memorial" data-painel-rel="memorial">
+                <fieldset>
+                    <legend class="vh">Opções do memorial descritivo</legend>
+                    {% for nome, rotulo, marcada in opcoes_memorial %}
+                        <label class="ck" for="id_{{ nome }}"><input type="checkbox" id="id_{{ nome }}" name="{{ nome }}"{% if marcada %} checked{% endif %}>{{ rotulo }}</label>
+                    {% endfor %}
+                </fieldset>
+                </div>
+                <p class="salvo t2" role="status" data-opcoes-status></p>
+                <button class="b2" type="submit" data-opcoes-salvar>Salvar opções</button>
+            </form>
+        {% endif %}
 
-            {% if configuracao %}
-                <div class="report-meta-card">
-                    <span class="preview-label">Cabeçalho da empresa</span>
-                    <p>{{ configuracao.nome_empresa }}</p>
-                    <small>{{ configuracao.cidade }}{% if configuracao.estado %}/{{ configuracao.estado }}{% endif %}</small>
-                </div>
-            {% else %}
-                <div class="report-status-card report-status-warning">
-                    <strong>Configuração da empresa não encontrada</strong>
-                    <p>O relatório será gerado sem cabeçalho institucional completo. Cadastre os dados da empresa para um resultado mais profissional.</p>
-                </div>
-            {% endif %}
+        <div class="pe" data-baixar="orcamento">
+            <a class="b2" href="{% url 'relatorios:orcamento_excel' orcamento.pk %}">Baixar Excel</a>
+            <a class="b" href="{% url 'relatorios:orcamento_pdf' orcamento.pk %}">Baixar PDF</a>
         </div>
-
-        <aside class="editor-sidebar">
-            {% if user.pode_gerenciar_orcamentos %}
-                <div class="form-secao">
-                    <h3 class="form-secao-titulo">Opções do relatório</h3>
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="report-options-group">
-                            <h4>PDF do orçamento</h4>
-                            <p class="report-options-helper">Define o que aparece no PDF comercial enviado ao cliente.</p>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_ajustes_no_relatorio" name="mostrar_ajustes_no_relatorio" {% if orcamento.mostrar_ajustes_no_relatorio %}checked{% endif %}>
-                                <label for="id_mostrar_ajustes_no_relatorio">Mostrar descontos e acréscimos</label>
-                            </div>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_descricao_inicial_no_relatorio" name="mostrar_descricao_inicial_no_relatorio" {% if orcamento.mostrar_descricao_inicial_no_relatorio %}checked{% endif %}>
-                                <label for="id_mostrar_descricao_inicial_no_relatorio">Mostrar descrição inicial</label>
-                            </div>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_observacoes_gerais_no_relatorio" name="mostrar_observacoes_gerais_no_relatorio" {% if orcamento.mostrar_observacoes_gerais_no_relatorio %}checked{% endif %}>
-                                <label for="id_mostrar_observacoes_gerais_no_relatorio">Mostrar observações gerais no PDF e no memorial</label>
-                            </div>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_rodape_institucional_no_relatorio" name="mostrar_rodape_institucional_no_relatorio" {% if orcamento.mostrar_rodape_institucional_no_relatorio %}checked{% endif %}>
-                                <label for="id_mostrar_rodape_institucional_no_relatorio">Mostrar rodapé institucional</label>
-                            </div>
-                        </div>
-
-                        <div class="report-options-divider" aria-hidden="true"></div>
-
-                        <div class="report-options-group">
-                            <h4>Memorial Descritivo</h4>
-                            <p class="report-options-helper">Controla as seções exportadas no memorial em PDF e Word.</p>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_contatos_evento_no_memorial" name="mostrar_contatos_evento_no_memorial" {% if orcamento.mostrar_contatos_evento_no_memorial %}checked{% endif %}>
-                                <label for="id_mostrar_contatos_evento_no_memorial">Mostrar contatos do evento</label>
-                            </div>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_financeiro_no_memorial" name="mostrar_financeiro_no_memorial" {% if orcamento.mostrar_financeiro_no_memorial %}checked{% endif %}>
-                                <label for="id_mostrar_financeiro_no_memorial">Mostrar informações financeiras</label>
-                            </div>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_dados_contratuais_no_memorial" name="mostrar_dados_contratuais_no_memorial" {% if orcamento.mostrar_dados_contratuais_no_memorial %}checked{% endif %}>
-                                <label for="id_mostrar_dados_contratuais_no_memorial">Mostrar dados contratuais</label>
-                            </div>
-                            <div class="checkbox-row">
-                                <input type="checkbox" id="id_mostrar_informacoes_complementares_no_memorial" name="mostrar_informacoes_complementares_no_memorial" {% if orcamento.mostrar_informacoes_complementares_no_memorial %}checked{% endif %}>
-                                <label for="id_mostrar_informacoes_complementares_no_memorial">Mostrar informações complementares</label>
-                            </div>
-                        </div>
-                        <div class="form-acoes">
-                            <button class="ds-btn ds-btn--solid" type="submit" title="Salvar opções do relatório" aria-label="Salvar opções do relatório">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5Z"/><path d="M8 4.5v5h8v-5"/><path d="M9 15h6"/></svg>
-                                <span>Salvar opções</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            {% endif %}
-            <div class="form-secao">
-                <h3 class="form-secao-titulo">Exportar</h3>
-                <div class="report-export-list">
-                    <a class="ds-btn ds-btn--solid" href="{% url 'relatorios:orcamento_pdf' orcamento.pk %}">Baixar PDF</a>
-                    <a class="ds-btn ds-btn--ghost" href="{% url 'relatorios:orcamento_excel' orcamento.pk %}">Baixar Excel</a>
-                    <a class="ds-btn ds-btn--ghost" href="{% url 'relatorios:orcamento_memorial_pdf' orcamento.pk %}">Baixar Memorial em PDF</a>
-                    <a class="ds-btn ds-btn--ghost" href="{% url 'relatorios:orcamento_memorial_word' orcamento.pk %}">Baixar Memorial em Word</a>
-                </div>
-            </div>
-        </aside>
+        <div class="pe" data-baixar="memorial">
+            <a class="b2" href="{% url 'relatorios:orcamento_memorial_word' orcamento.pk %}">Baixar Word</a>
+            <a class="b" href="{% url 'relatorios:orcamento_memorial_pdf' orcamento.pk %}">Baixar PDF</a>
+        </div>
     </div>
-</section>
+    <div class="cena">
+        <div class="fo pr" data-folha="orcamento" aria-label="Prévia do PDF do orçamento" role="region">
+            {% include "relatorios/partials/folha_orcamento.html" %}
+        </div>
+        <div class="fo pr" data-folha="memorial" aria-label="Prévia do memorial descritivo" role="region">
+            {% include "relatorios/partials/folha_memorial.html" %}
+        </div>
+    </div>
+</div>
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/relatorio-opcoes.js' %}"></script>{% endblock %}

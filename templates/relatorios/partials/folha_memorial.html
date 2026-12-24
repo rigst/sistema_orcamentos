@@ -1,0 +1,49 @@
+{% comment %}
+  O memorial descritivo, na ordem do PDF e do Word. Lê de
+  relatorios.conteudo_orcamento.montar_folha_memorial.
+{% endcomment %}
+{% with m=memorial.memorial %}
+{% if memorial.empresa or memorial.contato or configuracao.logo %}
+    <div class="ah">
+        <p>{% if configuracao.logo %}<img src="{% url 'relatorios:configuracao_logo' configuracao.pk %}" alt="Logo da empresa">{% else %}<b>{{ memorial.empresa }}</b>{% endif %}</p>
+        {% if memorial.contato %}<p class="t2">{% for linha in memorial.contato %}{{ linha }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+    </div>
+{% endif %}
+<p class="rot t2">{{ memorial.rotulo }} · {{ memorial.numero }}</p>
+<h2>{{ memorial.titulo }}</h2>
+<p class="t2">{{ m.local_data }}</p>
+{% if m.cabecalho %}
+    <dl>
+        {% for campo in m.cabecalho %}<div><dt>{{ campo.rotulo }}</dt><dd>{{ campo.valor }}</dd></div>{% endfor %}
+    </dl>
+{% endif %}
+<p>{{ m.saudacao }}</p>
+<p>{{ m.introducao }}</p>
+{% for grupo in memorial.categorias %}
+    <h3 class="cat-m"><span>{{ grupo.nome }}</span><span class="v">{{ grupo.subtotal }}</span></h3>
+    <ul>
+        {% for linha in grupo.linhas %}<li>{{ linha }}</li>{% endfor %}
+    </ul>
+{% endfor %}
+{% if m.financeiro %}
+    <h3>Condições comerciais</h3>
+    <dl>
+        {% for campo in m.financeiro %}<div><dt>{{ campo.rotulo }}</dt><dd class="txt-p">{{ campo.valor }}</dd></div>{% endfor %}
+    </dl>
+{% endif %}
+{% for secao in m.secoes %}
+    <h3>{{ secao.titulo }}</h3>
+    <p class="txt-p">{{ secao.texto }}</p>
+{% endfor %}
+{% if m.contrato %}
+    <h3>Dados para contrato</h3>
+    <dl>
+        {% for campo in m.contrato %}<div><dt>{{ campo.rotulo }}</dt><dd>{{ campo.valor }}</dd></div>{% endfor %}
+    </dl>
+{% endif %}
+{% if m.assinatura %}
+    <div class="assina">
+        {% for linha in m.assinatura %}<p{% if forloop.first %} class="v"{% else %} class="t2"{% endif %}>{{ linha }}</p>{% endfor %}
+    </div>
+{% endif %}
+{% endwith %}
