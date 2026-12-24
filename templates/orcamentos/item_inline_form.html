@@ -1,149 +1,52 @@
-<div class="item-builder" data-item-builder>
-    <div class="section-heading section-heading-compact item-modal-heading">
-        <div>
-            <div class="item-modal-title-row">
-                <h3 class="ds-h3">{{ titulo|default:"Editar item do orçamento" }}</h3>
-                <div id="item-draft-status-{{ item.pk|default:'novo' }}" class="inline-feedback inline-feedback-inline"></div>
-            </div>
-        </div>
-        <button class="panel-modal-close" type="button" data-close-item-modal="1" aria-label="Fechar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-        </button>
-    </div>
-    <form method="post" action="{% if item %}{% url 'orcamentos:item_editar' orcamento.pk item.pk %}{% else %}{% url 'orcamentos:item_criar' orcamento.pk %}{% endif %}" class="item-builder-form" novalidate data-item-form data-unsaved-warning="1" data-draft-key="orcamento:{{ orcamento.pk }}:item:{% if item %}{{ item.pk }}{% else %}novo{% endif %}" data-draft-status-target="#item-draft-status-{{ item.pk|default:'novo' }}" data-clear-draft-on-submit="1">
+{% load ui orcamento_ui %}{% comment %}
+  Janela de adicionar ou editar item (19 a 21). Vem pronta do servidor e é
+  posta dentro de #item-modal; o envio volta a tabela e os totais refeitos
+  (orcamento-itens.js). Rascunho local do que foi digitado, como antes.
+{% endcomment %}{% with sufixo=item.pk|default:'novo' %}
+<div data-item-builder>
+    <header>
+        <h2 id="item-modal-titulo">{% if item %}Editar item{% else %}{{ titulo|default:"Adicionar item" }}{% endif %}</h2>
+        <button class="k" type="button" data-close-item-modal="1" aria-label="Fechar">{% icone "fechar" %}</button>
+    </header>
+    <form method="post" action="{% if item %}{% url 'orcamentos:item_editar' orcamento.pk item.pk %}{% else %}{% url 'orcamentos:item_criar' orcamento.pk %}{% endif %}" class="item-builder-form" novalidate data-item-form data-unsaved-warning="1" data-draft-key="orcamento:{{ orcamento.pk }}:item:{{ sufixo }}" data-draft-status-target="#item-draft-status-{{ sufixo }}" data-clear-draft-on-submit="1">
         {% csrf_token %}
         <input type="hidden" name="item_q" value="{{ item_q }}">
         <input type="hidden" name="item_categoria" value="{{ item_categoria }}">
         <input type="hidden" name="item_sort" value="{{ item_sort }}">
         {{ item_form.concorrencia_atualizado_em }}
-        {% if item_form.non_field_errors %}
-            <div class="ds-alert ds-alert--danger">
-                {% for error in item_form.non_field_errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
-            </div>
+        {{ item_form.ordem }}{{ item_form.codigo_item }}{{ item_form.nome }}{{ item_form.unidade_medida }}{{ item_form.observacoes }}
+        {% if item_form.non_field_errors or item_form.hidden_fields|campos_com_erro %}
+            <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in item_form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}{% for campo in item_form.hidden_fields %}{% for erro in campo.errors %}<p>{{ campo.label }}: {{ erro }}</p>{% endfor %}{% endfor %}</div></div>
         {% endif %}
-
-        <div class="item-builder-grid">
-            <section class="item-block">
-                <div class="item-block-header">
-                    <h4>Item</h4>
-                </div>
-                <div class="catalog-picker">
-                    <div class="full">
-                        <label for="catalog-search-{{ item.pk|default:'novo' }}">Buscar item do catálogo</label>
-                        <div class="catalog-search-row">
-                            <input class="ds-input" type="text" id="catalog-search-{{ item.pk|default:'novo' }}" placeholder="Buscar por código ou nome" data-catalog-search>
-                            <button class="ds-icon-btn" type="button" data-catalog-search-button title="Buscar item do catálogo" aria-label="Buscar item do catálogo">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
-                                <span class="visually-hidden">Buscar item do catálogo</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="full">
-                        <label for="{{ item_form.item_catalogo.id_for_label }}">Item do catálogo{% if item_form.item_catalogo.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        <select name="item_catalogo" id="{{ item_form.item_catalogo.id_for_label }}" data-catalog-select>
-                            <option value="">---------</option>
-                            {% for catalogo_item in item_form.item_catalogo.field.queryset %}
-                                <option
-                                    value="{{ catalogo_item.pk }}"
-                                    data-codigo="{{ catalogo_item.codigo }}"
-                                    data-nome="{{ catalogo_item.nome }}"
-                                    data-descricao="{{ catalogo_item.descricao_padrao }}"
-                                    data-unidade="{{ catalogo_item.unidade_medida }}"
-                                    data-valor="{{ catalogo_item.valor_unitario_padrao }}"
-                                    data-categoria="{{ catalogo_item.categoria.nome|default:'' }}"
-                                    data-categoria-cor="{{ catalogo_item.categoria.cor|default:'' }}"
-                                    {% if item_form.item_catalogo.value|stringformat:'s' == catalogo_item.pk|stringformat:'s' %}selected{% endif %}>
-                                    {{ catalogo_item.codigo }} - {{ catalogo_item.nome }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                        {{ item_form.item_catalogo.errors }}
-                    </div>
-
-                    <div class="catalog-summary" data-catalog-summary>
-                        <strong data-catalog-title></strong>
-                        <small data-catalog-meta></small>
-                    </div>
-                </div>
-
-                {{ item_form.ordem }}
-                {{ item_form.codigo_item }}
-                {{ item_form.nome }}
-                {{ item_form.unidade_medida }}
-                {{ item_form.observacoes }}
-
-                <div class="form-grid">
-                    <div class="full">
-                        <label for="{{ item_form.descricao.id_for_label }}">Descrição{% if item_form.descricao.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ item_form.descricao }}
-                        {{ item_form.descricao.errors }}
-                    </div>
-                </div>
-            </section>
-
-            <section class="item-block">
-                <div class="item-block-header">
-                    <h4>Valores e ajustes</h4>
-                </div>
-
-                <div class="form-grid">
-                    <div>
-                        <label for="{{ item_form.quantidade.id_for_label }}">Quantidade{% if item_form.quantidade.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ item_form.quantidade }}
-                        {{ item_form.quantidade.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ item_form.valor_unitario.id_for_label }}">Valor unitário (R$){% if item_form.valor_unitario.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ item_form.valor_unitario }}
-                        {{ item_form.valor_unitario.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ item_form.desconto_valor.id_for_label }}">Desconto em valor (R$){% if item_form.desconto_valor.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ item_form.desconto_valor }}
-                        {{ item_form.desconto_valor.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ item_form.desconto_percentual.id_for_label }}">Desconto em %{% if item_form.desconto_percentual.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ item_form.desconto_percentual }}
-                        {{ item_form.desconto_percentual.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ item_form.acrescimo_valor.id_for_label }}">Acréscimo em valor (R$){% if item_form.acrescimo_valor.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ item_form.acrescimo_valor }}
-                        {{ item_form.acrescimo_valor.errors }}
-                    </div>
-
-                    <div>
-                        <label for="{{ item_form.acrescimo_percentual.id_for_label }}">Acréscimo em %{% if item_form.acrescimo_percentual.field.required %}<span class="ds-req">*</span>{% endif %}</label>
-                        {{ item_form.acrescimo_percentual }}
-                        {{ item_form.acrescimo_percentual.errors }}
-                    </div>
-                </div>
-
-                <div class="item-live-subtotal" aria-live="polite">
-                    <span>Subtotal do item</span>
-                    <strong class="money" data-item-subtotal>—</strong>
-                </div>
-            </section>
+        <div class="g2">
+            <div class="c t">
+                <label for="catalogo-busca-{{ sufixo }}">Buscar no catálogo</label>
+                <span class="bu">{% icone "buscar" %}<input type="search" id="catalogo-busca-{{ sufixo }}" placeholder="Código ou nome" autocomplete="off" data-catalog-search></span>
+            </div>
+            <div class="c t">
+                <label for="{{ item_form.item_catalogo.id_for_label }}">Item do catálogo</label>
+                <select name="item_catalogo" id="{{ item_form.item_catalogo.id_for_label }}" data-catalog-select{% if item_form.item_catalogo.errors %} aria-invalid="true"{% endif %}>
+                    <option value="">Escolha um item</option>
+                    {% for catalogo_item in item_form.item_catalogo.field.queryset %}
+                        <option value="{{ catalogo_item.pk }}" data-codigo="{{ catalogo_item.codigo }}" data-nome="{{ catalogo_item.nome }}" data-descricao="{{ catalogo_item.descricao_padrao }}" data-unidade="{{ catalogo_item.get_unidade_medida_display|lower }}" data-valor="{{ catalogo_item.valor_unitario_padrao }}" data-categoria="{{ catalogo_item.categoria.nome|default:'' }}"{% if item_form.item_catalogo.value|stringformat:'s' == catalogo_item.pk|stringformat:'s' %} selected{% endif %}>{{ catalogo_item.codigo }}, {{ catalogo_item.nome }}</option>
+                    {% endfor %}
+                </select>
+                <span class="aj" data-catalog-meta></span>
+                {% for erro in item_form.item_catalogo.errors %}<span class="er">{% if erro == "Este campo é obrigatório." %}Escolha um item do catálogo.{% else %}{{ erro }}{% endif %}</span>{% endfor %}
+            </div>
+            {% include "partials/campo.html" with campo=item_form.descricao rotulo="Descrição" largo=True %}
+            {% include "partials/campo.html" with campo=item_form.quantidade rotulo="Quantidade" %}
+            {% include "partials/campo.html" with campo=item_form.valor_unitario rotulo="Valor unitário (R$)" %}
+            {% include "partials/campo.html" with campo=item_form.desconto_valor rotulo="Desconto (R$)" %}
+            {% include "partials/campo.html" with campo=item_form.desconto_percentual rotulo="Desconto (%)" %}
+            {% include "partials/campo.html" with campo=item_form.acrescimo_valor rotulo="Acréscimo (R$)" %}
+            {% include "partials/campo.html" with campo=item_form.acrescimo_percentual rotulo="Acréscimo (%)" %}
         </div>
-
-        <div class="form-acoes">
-            <button class="ds-btn ds-btn--solid" type="submit" title="{% if item %}Salvar item{% else %}Adicionar item ao orçamento{% endif %}" aria-label="{% if item %}Salvar item{% else %}Adicionar item ao orçamento{% endif %}">
-                {% if item %}
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5Z"/><path d="M8 4.5v5h8v-5"/><path d="M9 15h6"/></svg>
-                    <span>Salvar item</span>
-                {% else %}
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                    <span>Adicionar item</span>
-                {% endif %}
-            </button>
+        <p class="aj" id="item-draft-status-{{ sufixo }}" role="status"></p>
+        <div class="pe">
+            <span role="status"><span class="t2">Subtotal do item</span> <span class="v" data-item-subtotal>R$ 0,00</span></span>
+            <button class="b" type="submit">{% if item %}Salvar item{% else %}Adicionar item{% endif %}</button>
         </div>
     </form>
 </div>
+{% endwith %}

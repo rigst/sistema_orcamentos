@@ -1,65 +1,26 @@
-{% load br_format catalogo_icones %}
-{% comment %}
-  Fechamento do orçamento. Em cima, uma linha por categoria (colunas de largura
-  fixa: ícone, nome, barra, percentual e valor alinhados em todas as linhas).
-  Embaixo, a conta: subtotal, descontos e acréscimos (inclusive zerados, para
-  mostrar que existem) e o total.
+{% load br_format orcamento_ui %}{% comment %}
+  Fechamento do orçamento: o peso de cada categoria e a conta. Desconto e
+  acréscimo só aparecem quando não são zero. O rótulo e o total do topo do
+  editor e da barra do celular são copiados daqui (orcamento-total.js).
 {% endcomment %}
-<div class="fechamento">
-    {% if subtotais_categoria %}
-        <section class="fechamento-categorias" aria-label="Subtotais por categoria">
-            <h3 class="fechamento-titulo">Por categoria</h3>
-            <table class="fechamento-tabela">
-                <colgroup>
-                    <col class="fc-nome"><col class="fc-itens"><col class="fc-barra"><col class="fc-pct"><col class="fc-valor">
-                </colgroup>
-                <thead class="visually-hidden">
-                    <tr><th>Categoria</th><th>Itens</th><th>Participação</th><th>%</th><th>Subtotal</th></tr>
-                </thead>
-                <tbody>
-                    {% for grupo in subtotais_categoria %}
-                        <tr style="--category-color: {{ grupo.categoria_cor }};">
-                            <th scope="row" class="fechamento-categoria-nome">
-                                <span class="item-icone item-icone--sm">{% if grupo.categoria_id %}{% icone_por_chave grupo.categoria_icone %}{% else %}{% icone_por_chave "caixa" %}{% endif %}</span>
-                                <span class="fechamento-categoria-texto">{{ grupo.categoria_nome }}</span>
-                            </th>
-                            <td class="fechamento-conta-itens">{{ grupo.quantidade_itens }} ite{{ grupo.quantidade_itens|pluralize:"m,ns" }}</td>
-                            <td class="fechamento-barra-col"><span class="fechamento-barra" aria-hidden="true"><span style="width: {{ grupo.percentual|stringformat:'s' }}%;"></span></span></td>
-                            <td class="fechamento-percentual">{{ grupo.percentual|floatformat:0 }}%</td>
-                            <td class="fechamento-valor money">{{ grupo.subtotal|brl }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </section>
-    {% endif %}
-
-    <section class="fechamento-conta" aria-label="Totais do orçamento">
-        <dl>
-            <div class="fechamento-linha">
-                <dt>Subtotal dos itens</dt>
-                <dd class="money">{{ orcamento.subtotal_itens|brl }}</dd>
-            </div>
-            <div class="fechamento-linha fechamento-linha--menos{% if not orcamento.desconto_global_valor %} fechamento-linha--zero{% endif %}">
-                <dt>Desconto em valor</dt>
-                <dd class="money">− {{ orcamento.desconto_global_valor|brl }}</dd>
-            </div>
-            <div class="fechamento-linha fechamento-linha--menos{% if not orcamento.desconto_global_percentual %} fechamento-linha--zero{% endif %}">
-                <dt>Desconto de {{ orcamento.desconto_global_percentual|percentual_br }}</dt>
-                <dd class="money">− {{ orcamento.valor_desconto_percentual_global|brl }}</dd>
-            </div>
-            <div class="fechamento-linha fechamento-linha--mais{% if not orcamento.acrescimo_global_valor %} fechamento-linha--zero{% endif %}">
-                <dt>Acréscimo em valor</dt>
-                <dd class="money">+ {{ orcamento.acrescimo_global_valor|brl }}</dd>
-            </div>
-            <div class="fechamento-linha fechamento-linha--mais{% if not orcamento.acrescimo_global_percentual %} fechamento-linha--zero{% endif %}">
-                <dt>Acréscimo de {{ orcamento.acrescimo_global_percentual|percentual_br }}</dt>
-                <dd class="money">+ {{ orcamento.valor_acrescimo_percentual_global|brl }}</dd>
-            </div>
-            <div class="fechamento-linha fechamento-total">
-                <dt>Total</dt>
-                <dd><strong class="money" data-total-final>{{ orcamento.total_final|brl }}</strong></dd>
-            </div>
-        </dl>
-    </section>
+<div class="fe" data-rotulo-total="{{ orcamento|rotulo_total }}">
+    <div class="ct">
+        <h2>Por categoria</h2>
+        {% for grupo in subtotais_categoria|dictsortreversed:"subtotal" %}
+            <p><span>{{ grupo.categoria_nome }}</span><span class="t2 v">{{ grupo.percentual|floatformat:0 }}%</span><span class="v">{{ grupo.subtotal|brl }}</span></p>
+        {% empty %}
+            <p class="t2">Sem itens ainda.</p>
+        {% endfor %}
+    </div>
+    <div>
+        <h2>Fechamento</h2>
+        <div class="conta">
+            <p><span class="t2">Subtotal dos itens</span><span class="v">{{ orcamento.subtotal_itens|brl }}</span></p>
+            {% if orcamento.desconto_global_valor %}<p><span class="t2">Desconto em valor</span><span class="v ds">−{{ orcamento.desconto_global_valor|brl }}</span></p>{% endif %}
+            {% if orcamento.desconto_global_percentual %}<p><span class="t2">Desconto de {{ orcamento.desconto_global_percentual|percentual_curto }}%</span><span class="v ds">−{{ orcamento.valor_desconto_percentual_global|brl }}</span></p>{% endif %}
+            {% if orcamento.acrescimo_global_valor %}<p><span class="t2">Acréscimo em valor</span><span class="v">+{{ orcamento.acrescimo_global_valor|brl }}</span></p>{% endif %}
+            {% if orcamento.acrescimo_global_percentual %}<p><span class="t2">Acréscimo de {{ orcamento.acrescimo_global_percentual|percentual_curto }}%</span><span class="v">+{{ orcamento.valor_acrescimo_percentual_global|brl }}</span></p>{% endif %}
+            <p class="tt"><span>Total</span><span data-total-final>{{ orcamento.total_final|brl }}</span></p>
+        </div>
+    </div>
 </div>

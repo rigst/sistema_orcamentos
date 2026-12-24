@@ -1,0 +1,6 @@
+{% comment %}Botão principal do editor: "Marcar como enviado" (a transição Enviar) ou "Aprovar", com a confirmação do menu de status.{% endcomment %}
+<form method="post" action="{% url 'orcamentos:alterar_status' orcamento.pk acao.0 %}" data-confirm="Confirmar: {{ acao.1|lower }}?">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="b" type="submit">{{ acao.1 }}</button>
+</form>

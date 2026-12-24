@@ -93,8 +93,8 @@ def test_status_muda_pelo_menu_do_cabecalho_e_fica_na_tela(
     page.goto(f"{live_server.url}/orcamentos/{orcamento.pk}/editar/")
 
     page.once("dialog", lambda dialogo: dialogo.accept())
-    page.locator(".page-head-meta .status-menu > summary").click()
-    page.get_by_role("button", name="Enviar").click()
+    page.get_by_role("button", name="Status: Rascunho. Alterar").click()
+    page.locator(f"#status-{orcamento.pk}").get_by_role("button", name="Enviar").click()
     page.wait_for_load_state()
 
     assert f"/orcamentos/{orcamento.pk}/editar/" in page.url

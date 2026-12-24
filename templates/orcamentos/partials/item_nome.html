@@ -1,0 +1,14 @@
+{% load br_format catalogo_icones %}{% with categoria=item.item_catalogo.categoria %}
+<td class="c-ic">{% if categoria %}<span class="ic" style="--cor: {{ categoria.cor }};">{% icone_categoria categoria %}</span>{% elif item.item_catalogo %}<span class="ic">{% icone_por_chave "caixa" "Sem categoria" %}</span>{% else %}<span class="ic">{% icone_categoria None %}</span>{% endif %}</td>
+<td class="c-nm">
+    <div class="nm">
+        <b>{{ item.nome }}</b>
+        <span class="t2">{% if not item.valor_unitario %}Sem preço ainda{% elif categoria %}{{ categoria.nome }}{% else %}Sem categoria{% endif %}</span>
+        {% if item.descricao and item.descricao != item.nome %}<span class="t2">{{ item.descricao }}</span>{% endif %}
+        {% if item.diverge_catalogo %}<span class="neu">Diferente do catálogo</span>{% endif %}
+        {% if not item.item_catalogo %}<span class="neu">Fora do catálogo</span>{% endif %}
+        {% if item.desconto_valor or item.desconto_percentual %}<span class="ds">Desconto de {% if item.desconto_valor %}{{ item.desconto_valor|brl }}{% endif %}{% if item.desconto_valor and item.desconto_percentual %} e {% endif %}{% if item.desconto_percentual %}{{ item.desconto_percentual|decimal_br }}%{% endif %}</span>{% endif %}
+        {% if item.acrescimo_valor or item.acrescimo_percentual %}<span class="t2">Acréscimo de {% if item.acrescimo_valor %}{{ item.acrescimo_valor|brl }}{% endif %}{% if item.acrescimo_valor and item.acrescimo_percentual %} e {% endif %}{% if item.acrescimo_percentual %}{{ item.acrescimo_percentual|decimal_br }}%{% endif %}</span>{% endif %}
+    </div>
+</td>
+{% endwith %}

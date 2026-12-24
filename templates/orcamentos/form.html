@@ -1,546 +1,193 @@
 {% extends "base.html" %}
-{% load br_format static %}
+{% load br_format static ui orcamento_ui %}
 
-{% block title %}{{ titulo }}{% endblock %}
-
-{% block extra_head %}{% if orcamento %}<link rel="stylesheet" href="{% static 'css/orcamento-edicao.css' %}"><link rel="stylesheet" href="{% static 'css/fechamento.css' %}"><script src="{% static 'js/orcamento-abas.js' %}" defer></script>{% endif %}{% if orcamento and not modo_somente_leitura %}<link rel="stylesheet" href="{% static 'css/orcamento-linhas.css' %}"><script src="{% static 'js/orcamento-linhas.js' %}" defer></script><script src="{% static 'js/orcamento-autosave.js' %}" defer></script>{% endif %}{% endblock %}
+{% block title %}{{ orcamento.titulo }} · {{ orcamento.numero }}{% endblock %}
+{% block body_class %}ed{% endblock %}
 
 {% block content %}
 {% comment %}
-  Tela do orçamento em abas. A aba Itens é a padrão e a de trabalho; Evento,
-  Comercial e Contrato guardam o resto dos dados. Todos os campos continuam
-  num formulário só (#orcamento-main-form), então salvar em qualquer aba
-  salva tudo. Os ajustes globais ficam junto dos totais, ligados ao mesmo
-  formulário pelo atributo `form`.
+  Editor do orçamento (telas 10 a 22). Título e cliente ficam no marinho, mas
+  continuam campos do #orcamento-main-form (atributo `form`), como desconto e
+  acréscimo no fechamento. Salvar em qualquer aba salva tudo: o salvamento é
+  automático (orcamento-autosave.js), com desfazer e refazer.
 {% endcomment %}
-<section>
-    <div class="section-heading page-head orc-cabecalho">
-        <div class="orc-cabecalho-texto">
-            <a class="page-back" href="{% url 'orcamentos:lista' %}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                Voltar ao início
-            </a>
-            {% if orcamento %}
-                <div class="page-head-meta">
-                    <span class="page-head-num">{{ orcamento.numero }}</span>
-                    {% include "orcamentos/partials/status_seletor.html" %}
-                    <span class="page-head-emissao">Emissão {{ orcamento.data_emissao|date:"d/m/Y" }}</span>
+{% with acao=transicoes_status|acao_principal %}
+<div class="cena">
+    <div class="w">
+        <div class="tp">
+            <a class="bk" href="{% url 'orcamentos:lista' %}">{% icone "voltar" %}Voltar</a>
+            {% if not modo_somente_leitura %}
+                <div class="ac" data-autosave data-url-salvar="{% url 'orcamentos:autosalvar' orcamento.pk %}" data-url-desfazer="{% url 'orcamentos:desfazer' orcamento.pk %}" data-url-refazer="{% url 'orcamentos:refazer' orcamento.pk %}">
+                    <span class="s" data-autosave-status role="status" aria-live="polite" data-tipo="ok">Tudo salvo</span>
+                    <button type="button" class="k" data-desfazer{% if not historico.pode_desfazer %} disabled{% endif %} title="Desfazer{% if historico.desfazer_rotulo %}: {{ historico.desfazer_rotulo }}{% endif %} (Ctrl+Z)" aria-label="Desfazer">{% icone "desfazer" %}</button>
+                    <button type="button" class="k" data-refazer{% if not historico.pode_refazer %} disabled{% endif %} title="Refazer{% if historico.refazer_rotulo %}: {{ historico.refazer_rotulo }}{% endif %} (Ctrl+Shift+Z)" aria-label="Refazer">{% icone "refazer" %}</button>
                 </div>
-            {% else %}
-                <h2 class="ds-h2">{{ titulo }}</h2>
-                <p>Preencha o que já souber. Nada é obrigatório e tudo pode ser editado depois.</p>
             {% endif %}
         </div>
-        <div class="inline-actions">
-            {% if orcamento and memorial_ia_disponivel and not modo_somente_leitura %}
-                <a class="ds-btn ds-btn--ghost" href="{% url 'memoriais:importar' orcamento.pk %}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5Z"/><path d="M14 3.5V8h4"/><path d="M12 11v6"/><path d="m9.5 14.5 2.5 2.5 2.5-2.5"/></svg>
-                    <span>Importar memorial</span>
-                </a>
-            {% endif %}
-            {% if orcamento %}
-                <a class="ds-btn ds-btn--ghost" href="{% url 'relatorios:orcamento_central' orcamento.pk %}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5Z"/><path d="M14 3.5V8h4"/><path d="M9 12h6M9 16h6"/></svg>
-                    <span>Relatórios</span>
-                </a>
-            {% endif %}
-            {% if not orcamento %}
-                <button class="ds-btn ds-btn--solid" type="submit" form="orcamento-main-form">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5Z"/><path d="M8 4.5v5h8v-5"/><path d="M9 15h6"/></svg>
-                    <span>Criar orçamento</span>
-                </button>
-            {% endif %}
+        <div class="ce">
+            <div>
+                {% if not modo_somente_leitura %}
+                    <h1 class="vh">{{ orcamento.titulo }}</h1>
+                    <label class="vh" for="{{ form.titulo.id_for_label }}">Título</label>
+                    {{ form.titulo }}
+                    {% for erro in form.titulo.errors %}<span class="er">{{ erro }}</span>{% endfor %}
+                {% else %}
+                    <h1>{{ orcamento.titulo }}</h1>
+                {% endif %}
+            </div>
+            <div class="to d"><span class="s" data-rotulo-topo>{{ orcamento|rotulo_total }}</span><strong data-total-topo>{{ orcamento.total_final|brl }}</strong></div>
+            <div class="ln">
+                {% include "orcamentos/partials/status_menu.html" with transicoes=transicoes_status selo=True %}
+                {% if not modo_somente_leitura %}
+                    <label class="vh" for="{{ form.cliente.id_for_label }}">Cliente</label>
+                    {{ form.cliente }}
+                {% else %}
+                    <span class="s">{{ orcamento.cliente_exibicao }}</span>
+                {% endif %}
+                <span class="s d">{{ orcamento.numero }}, emissão {{ orcamento.data_emissao|date:"d/m/Y" }}</span>
+            </div>
         </div>
     </div>
+</div>
 
-    <div class="editor-shell">
-        <form method="post" id="orcamento-main-form" class="orc-form" novalidate {% if orcamento %}data-autosave-form{% else %}data-unsaved-warning="1" data-draft-key="orcamento:novo:principal" data-draft-status-target="#orcamento-draft-status" data-clear-draft-on-submit="1"{% endif %}>
+<div class="w pg">
+    <div class="fo">
+        <div class="ab">
+            <div class="abas" role="tablist" aria-label="Seções do orçamento" data-orc-abas>
+                <button type="button" role="tab" id="aba-itens" aria-controls="painel-itens" aria-selected="true" data-aba="itens">Itens</button>
+                <button type="button" role="tab" id="aba-evento" aria-controls="painel-evento" aria-selected="false" tabindex="-1" data-aba="evento">Evento</button>
+                <button type="button" role="tab" id="aba-comercial" aria-controls="painel-comercial" aria-selected="false" tabindex="-1" data-aba="comercial">Comercial</button>
+                <button type="button" role="tab" id="aba-contrato" aria-controls="painel-contrato" aria-selected="false" tabindex="-1" data-aba="contrato">Contrato</button>
+            </div>
+            <div class="ac d">
+                {% if not modo_somente_leitura and memorial_ia_disponivel %}<a class="b2" href="{% url 'memoriais:importar' orcamento.pk %}">Importar memorial</a>{% endif %}
+                <a class="b2" href="{% url 'relatorios:orcamento_central' orcamento.pk %}">Relatórios</a>
+                {% if acao %}{% include "orcamentos/partials/acao_status.html" %}{% endif %}
+            </div>
+        </div>
+
+        {% if modo_somente_leitura %}
+            <div class="tranca">
+                <div class="nota" role="status">{% icone "info" %}<div>{% if not user.pode_gerenciar_orcamentos %}Teu perfil só visualiza: dá para ler o orçamento e baixar os relatórios, sem alterar.{% elif orcamento.status != "rascunho" %}Só rascunho pode ser editado. Para mudar algo, volte o status para rascunho.{% else %}Esta tela é só para consulta. <a class="lk" href="{% url 'orcamentos:editar' orcamento.pk %}">Abrir no editor</a>{% endif %}</div></div>
+            </div>
+        {% endif %}
+
+        <div role="tabpanel" id="painel-itens" aria-labelledby="aba-itens" data-painel="itens">
+            <div id="item-feedback-region" aria-live="polite"></div>
+            {% if orcamento.itens.exists %}
+                <form method="get" class="tl" role="search" aria-label="Filtrar itens do orçamento" data-autosubmit>
+                    <span class="bu">{% icone "buscar" %}<input type="search" name="item_q" aria-label="Buscar nos itens" placeholder="Buscar nos itens" value="{{ item_q }}"></span>
+                    <select name="item_categoria" aria-label="Categoria">
+                        <option value="">Todas as categorias</option>
+                        {% for categoria_obj in categorias_item %}<option value="{{ categoria_obj.pk }}"{% if item_categoria == categoria_obj.pk|stringformat:'s' %} selected{% endif %}>{{ categoria_obj.nome }}</option>{% endfor %}
+                    </select>
+                    <select name="item_sort" aria-label="Ordenar" class="ord">
+                        <option value="ordem"{% if item_sort == "ordem" %} selected{% endif %}>Ordem manual</option>
+                        <option value="categoria"{% if item_sort == "categoria" %} selected{% endif %}>Categoria</option>
+                        <option value="nome"{% if item_sort == "nome" %} selected{% endif %}>Nome</option>
+                        <option value="preco_maior"{% if item_sort == "preco_maior" %} selected{% endif %}>Maior preço</option>
+                        <option value="preco_menor"{% if item_sort == "preco_menor" %} selected{% endif %}>Menor preço</option>
+                        <option value="subtotal_maior"{% if item_sort == "subtotal_maior" %} selected{% endif %}>Maior subtotal</option>
+                        <option value="subtotal_menor"{% if item_sort == "subtotal_menor" %} selected{% endif %}>Menor subtotal</option>
+                    </select>
+                    {% if not modo_somente_leitura %}<button class="b2" type="button" data-open-item-modal="1" data-modal-url="{% url 'orcamentos:item_criar' orcamento.pk %}">{% icone "mais" %}Adicionar item</button>{% endif %}
+                    <noscript><button class="b2" type="submit">Filtrar</button></noscript>
+                </form>
+            {% endif %}
+
+            <div id="itens-tabela-region">{% include "orcamentos/partials/itens_tabela.html" %}</div>
+            <div id="totais-card-region"{% if not orcamento.itens.exists %} hidden{% endif %}>{% include "orcamentos/partials/totais_card.html" %}</div>
+            {% if not modo_somente_leitura %}
+                <details class="ajustes"{% if orcamento.desconto_global_valor or orcamento.desconto_global_percentual or orcamento.acrescimo_global_valor or orcamento.acrescimo_global_percentual %} open{% endif %}>
+                    <summary>Editar desconto e acréscimo</summary>
+                    <div class="g2">
+                        {% for campo in form %}{% if campo.name in campos_ajuste %}{% include "partials/campo.html" %}{% endif %}{% endfor %}
+                    </div>
+                </details>
+            {% endif %}
+            <div class="ac fin">
+                {% if not modo_somente_leitura and memorial_ia_disponivel %}<a class="b2" href="{% url 'memoriais:importar' orcamento.pk %}">Importar memorial</a>{% endif %}
+                <a class="b2" href="{% url 'relatorios:orcamento_central' orcamento.pk %}">Relatórios</a>
+            </div>
+        </div>
+
+        <form method="post" id="orcamento-main-form" novalidate{% if not modo_somente_leitura %} data-autosave-form{% endif %}>
             {% csrf_token %}
             {{ form.concorrencia_atualizado_em }}
             {% if form.non_field_errors %}
-                <div class="ds-alert ds-alert--danger" role="alert">
-                    <div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
-                </div>
+                <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
             {% endif %}
-            {% if somente_visualizacao %}
-                <p class="muted">Orçamento em modo estritamente visual. Esta tela é exclusiva para consulta e não permite alterações.</p>
-            {% elif bloqueio_status %}
-                <p class="muted">Somente orçamentos em rascunho podem ser editados nesta página. Volte o status para Rascunho para alterar.</p>
-            {% elif modo_somente_leitura %}
-                <p class="muted">Este orçamento está em modo somente leitura para o seu perfil.</p>
-            {% endif %}
-
-            <fieldset class="orc-essencial" {% if modo_somente_leitura %}disabled{% endif %}>
-                <legend class="visually-hidden">Dados principais</legend>
-                <div class="orc-essencial-grid">
-                    <div class="orc-campo-titulo">
-                        <label for="{{ form.titulo.id_for_label }}">Título</label>
-                        {{ form.titulo }}
-                        {{ form.titulo.errors }}
-                    </div>
-                    <div>
-                        <label for="{{ form.cliente.id_for_label }}">Cliente</label>
-                        {{ form.cliente }}
-                        {{ form.cliente.errors }}
-                    </div>
-                </div>
-                <span id="orcamento-draft-status" class="inline-feedback inline-feedback-inline"></span>
-            </fieldset>
-
-            {% if orcamento %}
-              <div class="orc-abas-barra">
-                <div class="orc-abas" role="tablist" aria-label="Seções do orçamento" data-orc-abas>
-                    <button type="button" role="tab" id="aba-itens" aria-controls="painel-itens" aria-selected="true" data-aba="itens">Itens <span class="orc-aba-conta">{{ orcamento.itens.count }}</span></button>
-                    <button type="button" role="tab" id="aba-evento" aria-controls="painel-evento" aria-selected="false" tabindex="-1" data-aba="evento">Evento</button>
-                    <button type="button" role="tab" id="aba-comercial" aria-controls="painel-comercial" aria-selected="false" tabindex="-1" data-aba="comercial">Comercial</button>
-                    <button type="button" role="tab" id="aba-contrato" aria-controls="painel-contrato" aria-selected="false" tabindex="-1" data-aba="contrato">Contrato</button>
-                </div>
-                {% if not modo_somente_leitura %}
-                    <div class="autosave" data-autosave
-                         data-url-salvar="{% url 'orcamentos:autosalvar' orcamento.pk %}"
-                         data-url-desfazer="{% url 'orcamentos:desfazer' orcamento.pk %}"
-                         data-url-refazer="{% url 'orcamentos:refazer' orcamento.pk %}">
-                        <button type="button" class="ds-icon-btn autosave-btn" data-desfazer {% if not historico.pode_desfazer %}disabled{% endif %}
-                                title="Desfazer{% if historico.desfazer_rotulo %}: {{ historico.desfazer_rotulo }}{% endif %} (Ctrl+Z)" aria-label="Desfazer">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-                        </button>
-                        <button type="button" class="ds-icon-btn autosave-btn" data-refazer {% if not historico.pode_refazer %}disabled{% endif %}
-                                title="Refazer{% if historico.refazer_rotulo %}: {{ historico.refazer_rotulo }}{% endif %} (Ctrl+Shift+Z)" aria-label="Refazer">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
-                        </button>
-                        <span class="autosave-status" data-autosave-status role="status" aria-live="polite" data-tipo="ok">Tudo salvo</span>
-                    </div>
-                {% endif %}
-              </div>
-            {% endif %}
-
-            <fieldset {% if modo_somente_leitura %}disabled{% endif %} class="orc-paineis-form">
-                <legend class="visually-hidden">Demais dados</legend>
-                <div class="orc-painel" role="tabpanel" id="painel-evento" aria-labelledby="aba-evento" {% if orcamento %}hidden{% endif %} data-painel="evento">
-                    {% if not orcamento %}<h3 class="ds-h3 orc-painel-titulo">Evento ou projeto</h3>{% endif %}
-                    <div class="form-grid">
-                        {% for campo in form %}{% if campo.name in campos_evento %}
-                            <div{% if campo.name == "evento_nome" %} class="full"{% endif %}>
-                                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                                {{ campo }}
-                                {{ campo.errors }}
-                            </div>
-                        {% endif %}{% endfor %}
-                        <div class="full">
-                            <label for="{{ form.descricao_inicial.id_for_label }}">Descrição inicial</label>
-                            {{ form.descricao_inicial }}
-                            {{ form.descricao_inicial.errors }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="orc-painel" role="tabpanel" id="painel-comercial" aria-labelledby="aba-comercial" {% if orcamento %}hidden{% endif %} data-painel="comercial">
-                    {% if not orcamento %}<h3 class="ds-h3 orc-painel-titulo">Condições comerciais</h3>{% endif %}
-                    <div class="form-grid">
-                        <div>
-                            <label for="{{ form.data_emissao.id_for_label }}">Data de emissão</label>
-                            {{ form.data_emissao }}
-                            {{ form.data_emissao.errors }}
-                        </div>
-                        <div>
-                            <label for="{{ form.validade_em.id_for_label }}">Validade</label>
-                            {{ form.validade_em }}
-                            {{ form.validade_em.errors }}
-                        </div>
-                        <div class="full">
-                            <label for="{{ form.condicoes_pagamento.id_for_label }}">Condições de pagamento</label>
-                            {{ form.condicoes_pagamento }}
-                            {{ form.condicoes_pagamento.errors }}
-                        </div>
-                        <div class="full">
-                            <label for="{{ form.servicos_taxas_inclusos.id_for_label }}">Serviços e taxas inclusos</label>
-                            {{ form.servicos_taxas_inclusos }}
-                            {{ form.servicos_taxas_inclusos.errors }}
-                        </div>
-                        <div>
-                            <label for="{{ form.valor_locacao.id_for_label }}">Valor de locação</label>
-                            {{ form.valor_locacao }}
-                            {{ form.valor_locacao.errors }}
-                        </div>
-                        <div>
-                            <label for="{{ form.valor_servico.id_for_label }}">Valor de serviço</label>
-                            {{ form.valor_servico }}
-                            {{ form.valor_servico.errors }}
-                        </div>
-                        <div class="full">
-                            <label for="{{ form.observacoes_gerais.id_for_label }}">Observações gerais</label>
-                            {{ form.observacoes_gerais }}
-                            {{ form.observacoes_gerais.errors }}
-                        </div>
-                    </div>
-                    <p class="ds-help">Validade e condições vêm de <a href="{% url 'relatorios:minha_empresa' %}">Minha empresa</a> em todo orçamento novo.</p>
-                </div>
-
-                <div class="orc-painel" role="tabpanel" id="painel-contrato" aria-labelledby="aba-contrato" {% if orcamento %}hidden{% endif %} data-painel="contrato">
-                    <div class="orc-painel-cabeca">
-                        {% if not orcamento %}<h3 class="ds-h3 orc-painel-titulo">Dados contratuais</h3>{% endif %}
-                        {% if orcamento.cliente_id and not modo_somente_leitura %}
-                            <button class="ds-btn ds-btn--ghost ds-btn--sm" type="submit" form="form-contrato-do-cliente" title="Substitui os campos abaixo pelos dados atuais do cadastro do cliente">Copiar do cadastro do cliente</button>
-                        {% endif %}
-                    </div>
-                    <p class="ds-help">Preenchidos a partir do cliente ao escolher o cliente. Edite só se o contrato for diferente do cadastro.</p>
-                    <div class="form-grid">
-                        {% for campo in form %}{% if campo.name in campos_contrato %}
-                            <div{% if campo.name == "contrato_endereco" %} class="full"{% endif %}>
-                                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                                {{ campo }}
-                                {{ campo.errors }}
-                            </div>
-                        {% endif %}{% endfor %}
-                    </div>
+            <div class="ab2" role="tabpanel" id="painel-evento" aria-labelledby="aba-evento" data-painel="evento">
+            <fieldset{% if modo_somente_leitura %} disabled{% endif %}>
+                <legend class="vh">Evento</legend>
+                <div class="g2">
+                    {% for campo in form %}{% if campo.name in campos_evento %}{% include "partials/campo.html" with largo=campo|campo_largo %}{% endif %}{% endfor %}
+                    {% include "partials/campo.html" with campo=form.descricao_inicial largo=True %}
                 </div>
             </fieldset>
+            </div>
+            <div class="ab2" role="tabpanel" id="painel-comercial" aria-labelledby="aba-comercial" data-painel="comercial">
+            <fieldset{% if modo_somente_leitura %} disabled{% endif %}>
+                <legend class="vh">Comercial</legend>
+                <div class="g2">
+                    {% include "partials/campo.html" with campo=form.data_emissao %}
+                    {% include "partials/campo.html" with campo=form.validade_em %}
+                    {% include "partials/campo.html" with campo=form.condicoes_pagamento largo=True %}
+                    {% include "partials/campo.html" with campo=form.servicos_taxas_inclusos largo=True %}
+                    {% include "partials/campo.html" with campo=form.valor_locacao %}
+                    {% include "partials/campo.html" with campo=form.valor_servico %}
+                    {% include "partials/campo.html" with campo=form.observacoes_gerais largo=True %}
+                </div>
+                <p class="t2">Validade e condições vêm de <a class="lk" href="{% url 'relatorios:minha_empresa' %}">Minha empresa</a> em todo orçamento novo.</p>
+            </fieldset>
+            </div>
+            <div class="ab2" role="tabpanel" id="painel-contrato" aria-labelledby="aba-contrato" data-painel="contrato">
+            <fieldset{% if modo_somente_leitura %} disabled{% endif %}>
+                <legend class="vh">Contrato</legend>
+                <div class="ac topo">
+                    <p class="t2">Preenchidos quando tu escolhe o cliente. Edite só se o contrato for diferente do cadastro.</p>
+                    {% if orcamento.cliente_id and not modo_somente_leitura %}<button class="b2" type="submit" form="form-contrato-do-cliente" title="Substitui os campos abaixo pelos dados atuais do cadastro do cliente">Copiar do cadastro</button>{% endif %}
+                </div>
+                <div class="g2">
+                    {% for campo in form %}{% if campo.name in campos_contrato %}{% include "partials/campo.html" with largo=campo|campo_largo %}{% endif %}{% endfor %}
+                </div>
+            </fieldset>
+            </div>
         </form>
-        {% if orcamento.cliente_id and not modo_somente_leitura %}
-            <form method="post" id="form-contrato-do-cliente" action="{% url 'orcamentos:contrato_do_cliente' orcamento.pk %}" hidden data-confirm="Substituir os dados contratuais pelos do cadastro do cliente?">{% csrf_token %}</form>
-        {% endif %}
-
-        {% if orcamento %}
-          <div class="orc-painel" role="tabpanel" id="painel-itens" aria-labelledby="aba-itens" data-painel="itens">
-            <div id="item-feedback-region" aria-live="polite"></div>
-
-            <div class="table-section">
-                <form method="get" class="itens-filtros" data-autosubmit="1" role="search" aria-label="Filtrar itens do orçamento">
-                    <span class="ds-search itens-busca">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input aria-label="Buscar nos itens" class="ds-input" type="search" name="item_q" placeholder="Buscar nos itens" value="{{ item_q }}">
-                    </span>
-                    <label class="visually-hidden" for="filtro-item-categoria">Categoria</label>
-                    <select id="filtro-item-categoria" name="item_categoria" class="ds-select ds-select--auto">
-                        <option value="">Todas as categorias</option>
-                        {% for categoria_obj in categorias_item %}
-                            <option value="{{ categoria_obj.pk }}" {% if item_categoria == categoria_obj.pk|stringformat:'s' %}selected{% endif %}>{{ categoria_obj.nome }}</option>
-                        {% endfor %}
-                    </select>
-                    <select aria-label="Ordenar itens" name="item_sort" class="ds-select ds-select--auto">
-                        <option value="ordem" {% if item_sort == "ordem" %}selected{% endif %}>Ordem manual</option>
-                        <option value="categoria" {% if item_sort == "categoria" %}selected{% endif %}>Categoria</option>
-                        <option value="nome" {% if item_sort == "nome" %}selected{% endif %}>Nome</option>
-                        <option value="preco_maior" {% if item_sort == "preco_maior" %}selected{% endif %}>Maior preço</option>
-                        <option value="preco_menor" {% if item_sort == "preco_menor" %}selected{% endif %}>Menor preço</option>
-                        <option value="subtotal_maior" {% if item_sort == "subtotal_maior" %}selected{% endif %}>Maior subtotal</option>
-                        <option value="subtotal_menor" {% if item_sort == "subtotal_menor" %}selected{% endif %}>Menor subtotal</option>
-                    </select>
-                    <noscript><button class="ds-btn ds-btn--ghost ds-btn--sm" type="submit">Filtrar</button></noscript>
-                </form>
-
-                <div id="itens-tabela-region">
-                    {% include "orcamentos/partials/itens_tabela.html" %}
-                </div>
-
-                {% if not modo_somente_leitura %}
-                    <button class="itens-adicionar" type="button" data-open-item-modal="1" data-modal-url="{% url 'orcamentos:item_criar' orcamento.pk %}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                        <span>Adicionar item</span>
-                    </button>
-                {% endif %}
-            </div>
-
-            <div class="orc-totais">
-                <div id="totais-card-region" class="orc-totais-regiao">
-                    {% include "orcamentos/partials/totais_card.html" %}
-                </div>
-                <details class="orc-ajustes"{% if orcamento.desconto_global_valor or orcamento.desconto_global_percentual or orcamento.acrescimo_global_valor or orcamento.acrescimo_global_percentual %} open{% endif %}>
-                    <summary>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 9.2-9.2a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 15.5 4 20Z"/></svg>
-                        Editar desconto e acréscimo
-                    </summary>
-                    <fieldset class="form-grid" {% if modo_somente_leitura %}disabled{% endif %}>
-                        <legend class="visually-hidden">Ajustes globais</legend>
-                        {% for campo in form %}{% if campo.name in campos_ajuste %}
-                            <div>
-                                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                                {{ campo }}
-                                {{ campo.errors }}
-                            </div>
-                        {% endif %}{% endfor %}
-                    </fieldset>
-
-                </details>
-            </div>
-          </div>
-
-            {% if not modo_somente_leitura %}
-                <div class="item-modal" id="item-modal" hidden>
-                    <div class="item-modal-backdrop" data-close-item-modal="1"></div>
-                    <div class="item-modal-dialog" role="dialog" aria-modal="true" aria-label="Editar item do orçamento">
-                        <div class="item-modal-content" id="item-modal-content"></div>
-                    </div>
-                </div>
-            {% endif %}
-        {% endif %}
     </div>
-</section>
+</div>
 
-<script nonce="{{ request.csp_nonce }}">
-(() => {
-  const openSectionsWithErrors = () => {
-    const hasErrors = document.querySelector(".form-errors, .errorlist");
-    if (!hasErrors) return;
-    document.querySelectorAll(".form-submenu").forEach((details) => {
-      if (details.querySelector(".errorlist")) {
-        details.open = true;
-      }
-    });
-  };
+{% if orcamento.cliente_id and not modo_somente_leitura %}
+    <form method="post" id="form-contrato-do-cliente" action="{% url 'orcamentos:contrato_do_cliente' orcamento.pk %}" hidden data-confirm="Substituir os dados contratuais pelos do cadastro do cliente?">{% csrf_token %}</form>
+{% endif %}
 
-  openSectionsWithErrors();
+<div class="ft">
+    <span><span class="t2">Total</span><strong class="v" data-total-rodape>{{ orcamento.total_final|brl }}</strong></span>
+    {% if not modo_somente_leitura %}
+        <button class="b" type="button" data-open-item-modal="1" data-modal-url="{% url 'orcamentos:item_criar' orcamento.pk %}" data-ft-aba="itens">{% icone "mais" %}Adicionar item</button>
+        <a class="b" href="{% url 'relatorios:orcamento_central' orcamento.pk %}" data-ft-aba="outras" hidden>Relatórios</a>
+    {% elif acao %}
+        {% include "orcamentos/partials/acao_status.html" %}
+    {% else %}
+        <a class="b" href="{% url 'relatorios:orcamento_central' orcamento.pk %}">Relatórios</a>
+    {% endif %}
+</div>
 
-  const initItemBuilders = (scope = document) => {
-    scope.querySelectorAll("[data-item-builder]").forEach((root) => {
-      if (root.dataset.bound === "1") return;
-      root.dataset.bound = "1";
+{% if not modo_somente_leitura %}
+    <div class="veu" id="item-modal" hidden>
+        <div class="jan" role="dialog" aria-modal="true" aria-labelledby="item-modal-titulo" id="item-modal-content"></div>
+    </div>
+{% endif %}
+{% endwith %}
+{% endblock %}
 
-      const form = root.querySelector("[data-item-form]");
-      const select = root.querySelector("[data-catalog-select]");
-      const searchInput = root.querySelector("[data-catalog-search]");
-      const searchButton = root.querySelector("[data-catalog-search-button]");
-      const catalogTitle = root.querySelector("[data-catalog-title]");
-      const catalogMeta = root.querySelector("[data-catalog-meta]");
-      const catalogSummary = root.querySelector("[data-catalog-summary]");
-
-      const parseNumber = (value) => {
-        const normalized = String(value || "")
-          .replace(/[^\d,.-]/g, "")
-          .replace(/\.(?=.*[,])/g, "")
-          .replace(",", ".")
-          .trim();
-        const parsed = Number(normalized);
-        return Number.isFinite(parsed) ? parsed : 0;
-      };
-
-      const formatMoney = (value) =>
-        new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
-
-      const updateCatalogSummary = () => {
-        if (!select) return;
-        const option = select.options[select.selectedIndex];
-        if (!option || !option.value) {
-          if (catalogTitle) catalogTitle.textContent = "";
-          if (catalogMeta) catalogMeta.textContent = "";
-          if (catalogSummary) {
-            catalogSummary.dataset.categoryActive = "0";
-            catalogSummary.style.removeProperty("--category-color");
-          }
-          return;
-        }
-
-        if (catalogTitle) catalogTitle.textContent = `${option.dataset.codigo} - ${option.dataset.nome}`;
-        if (catalogMeta) {
-          const categoria = option.dataset.categoria ? ` • Categoria ${option.dataset.categoria}` : "";
-          catalogMeta.textContent = `Unidade ${option.dataset.unidade || "-"} • Valor padrão ${formatMoney(parseNumber(option.dataset.valor))}${categoria}`;
-        }
-        if (catalogSummary) {
-          const categoriaCor = option.dataset.categoriaCor || "";
-          catalogSummary.dataset.categoryActive = categoriaCor ? "1" : "0";
-          if (categoriaCor) {
-            catalogSummary.style.setProperty("--category-color", categoriaCor);
-          } else {
-            catalogSummary.style.removeProperty("--category-color");
-          }
-        }
-      };
-
-      const filterCatalogOptions = () => {
-        if (!select || !searchInput) return;
-        const term = String(searchInput.value || "").trim().toLowerCase();
-        let visibleCount = 0;
-        Array.from(select.options).forEach((option, index) => {
-          if (index === 0) {
-            option.hidden = false;
-            return;
-          }
-          const haystack = `${option.dataset.codigo || ""} ${option.dataset.nome || ""}`.toLowerCase();
-          option.hidden = term ? !haystack.includes(term) : false;
-          if (!option.hidden) visibleCount += 1;
-        });
-        if (term && visibleCount === 1) {
-          const onlyVisible = Array.from(select.options).find((option, index) => index > 0 && !option.hidden);
-          if (onlyVisible) {
-            select.value = onlyVisible.value;
-            applyCatalogData();
-            updateCatalogSummary();
-          }
-        } else if (term && visibleCount === 0) {
-          select.value = "";
-          updateCatalogSummary();
-        }
-      };
-
-      const applyCatalogData = () => {
-        if (!select) return;
-        const option = select.options[select.selectedIndex];
-        if (!option || !option.value) return;
-        const byId = (id) => form.querySelector(id);
-
-        const descricao = byId("#id_descricao");
-        const valor = byId("#id_valor_unitario");
-
-        if (descricao) descricao.value = option.dataset.descricao || "";
-        if (valor) valor.value = option.dataset.valor || "0.00";
-        document.dispatchEvent(new CustomEvent("codex:refresh-decimals", { detail: { scope: form } }));
-      };
-
-      const subtotalOut = root.querySelector("[data-item-subtotal]");
-      const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
-
-      const updateItemSubtotal = () => {
-        if (!subtotalOut || !form) return;
-        const num = (id) => {
-          const field = form.querySelector(id);
-          return field ? parseNumber(field.value) : 0;
-        };
-        const base = num("#id_quantidade") * num("#id_valor_unitario");
-        let subtotal =
-          base -
-          num("#id_desconto_valor") -
-          round2((base * num("#id_desconto_percentual")) / 100) +
-          num("#id_acrescimo_valor") +
-          round2((base * num("#id_acrescimo_percentual")) / 100);
-        if (subtotal < 0) subtotal = 0;
-        subtotalOut.textContent = formatMoney(round2(subtotal));
-      };
-
-      if (form) {
-        form.addEventListener("input", updateItemSubtotal);
-      }
-
-      if (select) {
-        select.addEventListener("change", () => {
-          applyCatalogData();
-          updateCatalogSummary();
-          updateItemSubtotal();
-        });
-      }
-
-      if (searchButton) {
-        searchButton.addEventListener("click", () => {
-          filterCatalogOptions();
-        });
-      }
-
-      if (searchInput) {
-        searchInput.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter") return;
-          event.preventDefault();
-          filterCatalogOptions();
-        });
-      }
-
-      updateCatalogSummary();
-      updateItemSubtotal();
-      document.dispatchEvent(new CustomEvent("codex:refresh-decimals", { detail: { scope: root } }));
-    });
-  };
-
-  initItemBuilders();
-  const itemModal = document.getElementById("item-modal");
-  const itemModalContent = document.getElementById("item-modal-content");
-
-  const openItemModal = (html) => {
-    if (!itemModal || !itemModalContent) return;
-    itemModalContent.innerHTML = html;
-    itemModal.hidden = false;
-    document.body.classList.add("modal-open");
-    initItemBuilders(itemModalContent);
-    document.dispatchEvent(new CustomEvent("codex:refresh-decimals", { detail: { scope: itemModalContent } }));
-  };
-
-  const closeItemModal = () => {
-    if (!itemModal || !itemModalContent) return;
-    itemModal.hidden = true;
-    itemModalContent.innerHTML = "";
-    document.body.classList.remove("modal-open");
-  };
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && itemModal && !itemModal.hidden) {
-      closeItemModal();
-    }
-  });
-
-  document.addEventListener("click", async (event) => {
-    const closeModalTrigger = event.target.closest("[data-close-item-modal='1']");
-    if (closeModalTrigger) {
-      closeItemModal();
-      return;
-    }
-
-    const openTrigger = event.target.closest("[data-open-item-modal='1']");
-    if (!openTrigger) return;
-
-    event.preventDefault();
-    const requestUrl = openTrigger.dataset.modalUrl || openTrigger.getAttribute("href");
-    if (!requestUrl) return;
-
-    const response = await fetch(requestUrl, {
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
-      },
-    });
-    if (!response.ok) return;
-    const data = await response.json();
-    if (data.modal_html !== undefined) {
-      openItemModal(data.modal_html);
-    }
-  });
-
-  document.addEventListener("submit", async (event) => {
-    const form = event.target;
-      if (!form.matches(".item-builder-form, [data-async-item-action='1']")) return;
-
-    event.preventDefault();
-    form.classList.add("is-loading");
-    const submitButton = form.querySelector("button[type='submit']");
-    if (submitButton) {
-      submitButton.disabled = true;
-    }
-
-    try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: new FormData(form),
-      });
-
-      if (!response.ok) {
-        throw new Error("Falha ao salvar item.");
-      }
-
-      const data = await response.json();
-      const tabela = document.getElementById("itens-tabela-region");
-      const totais = document.getElementById("totais-card-region");
-      const feedback = document.getElementById("item-feedback-region");
-
-      if (tabela && data.itens_html !== undefined) tabela.innerHTML = data.itens_html;
-      if (totais && data.totais_html !== undefined) {
-        totais.innerHTML = data.totais_html;
-      }
-      if (feedback && data.flash_html !== undefined) feedback.innerHTML = data.flash_html;
-      if (data.modal_html !== undefined) {
-        openItemModal(data.modal_html);
-      } else {
-        closeItemModal();
-      }
-      form.dispatchEvent(new CustomEvent("codex:mark-clean"));
-      document.dispatchEvent(new CustomEvent("orcamento:salvo", { detail: data }));
-      document.dispatchEvent(new CustomEvent("codex:refresh-decimals", { detail: { scope: document } }));
-      initItemBuilders(document);
-    } finally {
-      form.dataset.isSubmitting = "0";
-      form.classList.remove("is-loading");
-      if (submitButton) {
-        submitButton.disabled = false;
-      }
-    }
-  });
-})();
-</script>
+{% block extra_js %}
+<script src="{% static 'js/orcamento-abas.js' %}"></script>
+<script src="{% static 'js/orcamento-total.js' %}"></script>
+{% if not modo_somente_leitura %}
+<script src="{% static 'js/orcamento-itens.js' %}"></script>
+<script src="{% static 'js/orcamento-linhas.js' %}"></script>
+<script src="{% static 'js/orcamento-titulo.js' %}"></script>
+<script src="{% static 'js/orcamento-autosave.js' %}"></script>
+{% endif %}
 {% endblock %}

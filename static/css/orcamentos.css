@@ -712,11 +712,12 @@ a.nm:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .pg { margin-top: -56px; position: relative; z-index: 5; padding-bottom: 64px; }
 .ed .fo { padding: 0 32px 40px; border: 1px solid var(--linha); }
 .ab { display: flex; gap: 28px; align-items: center; min-height: 80px; border-bottom: 1px solid var(--linha); }
-.ab > [role="tab"] { min-height: 80px; color: var(--tx2); }
-.ab > [aria-selected="true"] { color: var(--tx); font-weight: 600; box-shadow: inset 0 -3px var(--marinho); }
+.ab [role="tab"] { min-height: 80px; color: var(--tx2); border-bottom: 3px solid transparent; }
+.ab [aria-selected="true"] { color: var(--tx); font-weight: 600; border-bottom-color: var(--marinho); }
+.abas { display: flex; gap: 28px; align-self: stretch; }
 .ab .ac { margin-left: auto; }
 .ab .ac > * { padding: 0 16px; }
-.ed .tl { grid-template-columns: minmax(0, 1fr) 232px 192px auto; margin: 24px 0 8px; }
+.ed .tl { grid-template-columns: minmax(0, 1fr) 232px 192px auto; margin: 32px 0 8px; }
 .ed .lista .c-ic { width: 24px; }
 .ed .lista .c-q { width: 136px; }
 .ed .lista .c-u { width: 144px; }
@@ -1060,8 +1061,9 @@ form:has(input[name="cor"][value="#475569"]:checked) .icos label:has(:checked) {
   .pg { padding: 0 0 88px; margin-top: -56px; }
   .ed .fo { padding: 0 20px 32px; border-width: 1px 0; }
   .ab { gap: 0; justify-content: space-between; min-height: 64px; overflow: auto; }
-  .ab > [role="tab"] { min-height: 64px; padding: 0 4px; }
-  .ed .tl { grid-template-columns: 1fr 1fr; margin-top: 16px; }
+  .ab [role="tab"] { min-height: 64px; padding: 0 4px; }
+  .abas { gap: 0; flex: 1; justify-content: space-between; }
+  .ed .tl { grid-template-columns: 1fr 1fr; margin-top: 24px; }
   .ed .tl > .b2 { display: none; }
   .fin { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
   .fin > * { padding: 0 4px; letter-spacing: -0.01em; }
