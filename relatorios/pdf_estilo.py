@@ -29,7 +29,8 @@ SANS_BOLD = "Inter-Bold"
 DISPLAY = "Manrope-Bold"
 DISPLAY_FORTE = "Manrope-ExtraBold"
 
-# Tokens do design system do site (stolben-ui.css).
+# Tokens do design system antigo do site (stolben-ui.css, que saiu no
+# redesenho). O PDF continua com eles: o redesenho não muda o documento.
 TINTA = colors.HexColor("#111827")  # --ds-t-900
 TEXTO = colors.HexColor("#374151")  # --ds-t-700
 SUAVE = colors.HexColor("#586070")  # --ds-t-500
