@@ -1,0 +1,36 @@
+{% load static %}
+{% comment %}
+  Menu lateral (no celular, a barra de cima com o botão "Menu"). Cada item
+  aparece só para quem pode ver a área, como no cabeçalho antigo.
+{% endcomment %}
+{% with ns=request.resolver_match.namespace rota=request.resolver_match.url_name %}
+<aside>
+    <a class="app" href="{% url 'orcamentos:lista' %}">{% include "partials/logo.html" %}Orçamentos</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu-principal">Menu</button>
+    <nav id="menu-principal" aria-label="Principal">
+        <a href="{% url 'orcamentos:lista' %}"{% if ns == 'orcamentos' or ns == 'memoriais' or ns == 'relatorios' and rota != 'minha_empresa' %} aria-current="page"{% endif %}>Orçamentos</a>
+        {% if user.pode_visualizar_catalogo %}
+            <a href="{% url 'catalogo:item_lista' %}"{% if ns == 'catalogo' %} aria-current="page"{% endif %}>Catálogo</a>
+        {% endif %}
+        {% if user.pode_visualizar_clientes %}
+            <a href="{% url 'clientes:lista' %}"{% if ns == 'clientes' %} aria-current="page"{% endif %}>Clientes</a>
+        {% endif %}
+        {% if user.pode_visualizar_relatorios %}
+            <a href="{% url 'relatorios:minha_empresa' %}"{% if rota == 'minha_empresa' %} aria-current="page"{% endif %}>Minha empresa</a>
+        {% endif %}
+    </nav>
+    <div class="lg">
+        <a href="{% url 'termos' %}">Termos</a>
+        <a href="{% url 'privacidade' %}">Privacidade</a>
+        <a href="https://github.com/rigst/sistema_orcamentos" rel="noopener">Código-fonte</a>
+    </div>
+    <a class="sig" href="https://stolben.com/" rel="noopener"><img src="{% static 'img/stolben-marca.svg' %}" width="20" height="20" alt="">um app stolben</a>
+    <div class="me">
+        <span title="{% if user.eh_visitante %}Empresa Visitante{% else %}{{ user.nome_empresa }}{% endif %}, {{ user.get_perfil_display }}">{{ user }}</span>
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Sair</button>
+        </form>
+    </div>
+</aside>
+{% endwith %}

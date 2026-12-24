@@ -1,0 +1,11 @@
+{% comment %}
+  Envio de arquivo: o input fica escondido (e focável) e o rótulo faz o papel
+  do botão. app.js troca o texto ao lado pelo nome do arquivo escolhido.
+{% endcomment %}
+<p class="lb" id="{{ campo.auto_id }}_rotulo">{{ rotulo|default:campo.label }}</p>
+<div class="up">
+    {{ campo }}
+    <label class="b2" for="{{ campo.id_for_label }}" data-arquivo-botao>{{ botao|default:"Escolher arquivo" }}</label>
+    <span class="t2" data-arquivo-nome>{{ ajuda|default:campo.help_text }}</span>
+</div>
+{% for erro in campo.errors %}<p class="er" role="alert">{{ erro }}</p>{% endfor %}

@@ -46,6 +46,12 @@ class ItemCatalogoForm(OptimisticLockModelFormMixin, forms.ModelForm):
             "observacoes",
             "ativo",
         ]
+        # O verbose_name do modelo é sem acento; mudar lá geraria migração.
+        labels = {
+            "codigo": "Código",
+            "descricao_padrao": "Descrição padrão",
+            "observacoes": "Observações",
+        }
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)

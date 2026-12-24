@@ -2,14 +2,11 @@
 e cabeçalho. Os testes varrem os templates para não nascer exceção nova."""
 
 import re
-from pathlib import Path
 
-from django.conf import settings
 from django.test import SimpleTestCase
 
 from core.identificacao import PALETA_IDENTIFICACAO, cor_por_id, iniciais_de
-
-TEMPLATES = Path(settings.BASE_DIR) / "templates"
+from core.templates_teste import TEMPLATES, com_includes
 
 
 def _templates():
@@ -30,23 +27,30 @@ class IdentificacaoTests(SimpleTestCase):
 
 
 class TabelasTests(SimpleTestCase):
-    def test_toda_tabela_de_dados_usa_o_invólucro_padrao(self):
+    # Listas são `table.lista` com cabeçalho (cartão no celular); fora delas, só a folha do PDF.
+
+    FOLHAS = frozenset({"relatorios/partials/folha_orcamento.html", "partials/folha_branco.html"})
+
+    def test_toda_tabela_de_dados_e_lista_com_cabecalho(self):
         for arquivo in _templates():
+            nome = str(arquivo.relative_to(TEMPLATES))
             texto = arquivo.read_text()
             for tabela in re.finditer(r"<table\b[^>]*>", texto):
-                if "fechamento-tabela" in tabela.group(0):
-                    continue  # resumo compacto, continua tabela no celular
-                antes = texto[: tabela.start()].rstrip()
-                with self.subTest(arquivo=str(arquivo.relative_to(TEMPLATES))):
-                    self.assertTrue(antes.endswith('<div class="ds-table-wrap">'))
+                with self.subTest(arquivo=nome):
+                    if nome in self.FOLHAS:
+                        continue
+                    self.assertIn('class="lista"', tabela.group(0))
+                    depois = texto[tabela.end() :].lstrip()
+                    self.assertTrue(depois.startswith("<thead"), nome)
+                    self.assertIn("<th", depois.split("</thead>")[0])
 
-    def test_toda_tabela_tem_coluna_principal_para_o_cartao(self):
+    def test_toda_lista_tem_coluna_principal_para_o_cartao(self):
         for arquivo in _templates():
-            texto = arquivo.read_text()
-            if '<div class="ds-table-wrap">' not in texto:
+            texto = com_includes(arquivo.read_text())
+            if '<table class="lista"' not in texto:
                 continue
             with self.subTest(arquivo=str(arquivo.relative_to(TEMPLATES))):
-                self.assertIn("col-principal", texto)
+                self.assertRegex(texto, r'class="[^"]*\b(c-nm|nm)\b')
 
     def test_sem_alternador_tabela_cards(self):
         base = (TEMPLATES / "base.html").read_text()
@@ -76,4 +80,5 @@ class FormulariosTests(SimpleTestCase):
             "orcamentos/item_inline_form.html",
         ):
             with self.subTest(arquivo=nome):
-                self.assertIn('class="form-acoes"', (TEMPLATES / nome).read_text())
+                # O rodapé do kit: linha fina, voltar à esquerda, ação à direita.
+                self.assertIn('class="pe"', (TEMPLATES / nome).read_text())

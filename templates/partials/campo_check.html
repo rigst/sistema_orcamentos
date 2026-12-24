@@ -1,0 +1,2 @@
+<label class="ck" for="{{ campo.id_for_label }}">{{ campo }}{{ rotulo|default:campo.label }}</label>
+{% for erro in campo.errors %}<span class="er">{{ erro }}</span>{% endfor %}

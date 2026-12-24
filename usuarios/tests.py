@@ -156,8 +156,8 @@ class UsuarioVisitanteTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Entrar como visitante")
-        self.assertContains(response, "cria um perfil temporário automaticamente")
-        self.assertContains(response, "projeto com foco em aprendizado e portfólio")
+        self.assertContains(response, "A conta de visitante é temporária e criada na hora.")
+        self.assertContains(response, "Projeto de aprendizado e portfólio")
 
     def test_login_como_visitante_cria_usuario_temporario_e_remove_no_logout(self):
         response = self.client.post(

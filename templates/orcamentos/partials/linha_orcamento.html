@@ -1,0 +1,30 @@
+{% load br_format ui %}{% comment %}
+  Uma linha da lista do início. Rascunho abre no editor para quem pode
+  editar; o resto abre a visualização.
+{% endcomment %}{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}{% url 'orcamentos:editar' orcamento.pk as destino %}{% else %}{% url 'orcamentos:visualizar' orcamento.pk as destino %}{% endif %}
+<tr data-href="{{ destino }}">
+    <td class="c-mini">{% miniatura orcamento.status %}</td>
+    <td class="c-nm">
+        <a class="nm" href="{{ destino }}"><b>{{ orcamento.titulo }}</b><span class="t2">{{ orcamento.cliente_exibicao }}</span></a>
+        {% if not orcamento.ativo %}<span class="neu">Inativo</span>{% endif %}
+    </td>
+    <td class="c-num t2 d">{{ orcamento.numero }}</td>
+    <td class="c-st">{% include "orcamentos/partials/status_menu.html" with transicoes=orcamento.transicoes selo=False %}</td>
+    <td class="c-v v n">{{ orcamento.total_final|brl }}</td>
+    <td class="acoes">
+        <div class="tem" data-menu>
+            <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="acoes-{{ orcamento.pk }}">{% icone "acoes" %}<span class="vh">Ações de {{ orcamento.titulo }}</span></button>
+            <div class="menu" id="acoes-{{ orcamento.pk }}" data-menu-lista hidden>
+                <a href="{{ destino }}">{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}Editar{% else %}Abrir{% endif %}</a>
+                <a href="{% url 'relatorios:orcamento_central' orcamento.pk %}">Relatórios</a>
+                {% if user.pode_gerenciar_orcamentos %}
+                    <form method="post" action="{% url 'orcamentos:duplicar' orcamento.pk %}">
+                        {% csrf_token %}
+                        <button type="submit">Duplicar</button>
+                    </form>
+                    <a class="sep x" href="{% url 'orcamentos:excluir' orcamento.pk %}">{% if orcamento.ativo %}Inativar{% else %}Reativar{% endif %}</a>
+                {% endif %}
+            </div>
+        </div>
+    </td>
+</tr>

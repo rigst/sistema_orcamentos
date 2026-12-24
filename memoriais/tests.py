@@ -417,7 +417,9 @@ class TelasTests(BaseMemorialTests):
         resposta = self.client.get(self.url_importar)
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "Importar memorial descritivo")
-        self.assertContains(resposta, "css/memoriais.css")
+        # Folha única do redesenho; a folha própria do memorial saiu.
+        self.assertContains(resposta, "css/orcamentos.css")
+        self.assertNotContains(resposta, "css/memoriais.css")
 
     def test_formulario_sem_arquivo_nem_texto_reclama(self):
         resposta = self.client.post(self.url_importar, {"texto": ""})
@@ -437,9 +439,9 @@ class TelasTests(BaseMemorialTests):
         resposta = self.client.get(
             reverse("memoriais:status", args=[self.orcamento.pk, importacao.pk])
         )
-        self.assertContains(resposta, "2 itens adicionados")
+        self.assertContains(resposta, "2 itens entraram no orçamento")
         self.assertContains(resposta, "Confirmar quem fornece a energia elétrica.")
-        self.assertContains(resposta, "Fora do catálogo, com valor zero")
+        self.assertContains(resposta, "entrou com valor zero: não está no catálogo")
         self.assertNotContains(resposta, "data-poll-url")
 
     def test_status_em_andamento_faz_polling_e_partial_responde(self):

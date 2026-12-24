@@ -226,7 +226,7 @@ class RelatoriosExportacaoTests(TestCase):
         self.assertContains(
             response, reverse("relatorios:orcamento_memorial_word", args=[self.orcamento.pk])
         )
-        self.assertContains(response, "Baixar Memorial em Word")
+        self.assertContains(response, "Baixar Word")
 
     def test_relatorios_respeitam_configuracao_vinculada_ao_orcamento(self):
         self.orcamento.configuracao_empresa = ConfiguracaoEmpresa.objects.create(

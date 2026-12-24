@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% comment %}
+  Telas sem sessão (49 a 56): o formulário à esquerda e, à direita, a folha
+  da proposta com a segunda via em pêssego, em branco (partials/folha_branco).
+  Sem menu lateral.
+{% endcomment %}
+{% block body_class %}fora{% endblock %}
+{% block casca %}{% endblock %}
+{% block content %}
+<div class="duo">
+    <div class="op">
+        <a class="marca" href="{% url 'login' %}">{% include "partials/logo.html" %}Orçamentos</a>
+        <div class="mi">
+            <h1>{% block titulo_fora %}{% endblock %}</h1>
+            {% block miolo %}{% endblock %}
+        </div>
+        <div class="rp">
+            <a href="{% url 'termos' %}">Termos</a>
+            <a href="{% url 'privacidade' %}">Privacidade</a>
+            <a href="https://github.com/rigst/sistema_orcamentos" rel="noopener">Código-fonte</a>
+        </div>
+    </div>
+    <div class="cena" aria-hidden="true">
+        <div class="fo via"></div>
+        <div class="fo pr">{% include "partials/folha_branco.html" %}</div>
+    </div>
+</div>
+{% endblock %}

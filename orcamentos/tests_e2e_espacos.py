@@ -1,25 +1,26 @@
 """Espaçamentos que só o navegador mede: conteúdo das abas da edição e a
-pílula do cabeçalho no celular."""
+barra de cima do celular (marca e botão "Menu")."""
 
 import pytest
 
 from orcamentos.conftest import entrar
 
-# Distância entre a linha das abas e o primeiro conteúdo do painel aberto.
+# Distância entre a linha das abas e o primeiro conteúdo visível do painel aberto.
 MEDIR_ABA = """
 () => {
-  const barra = document.querySelector('.orc-abas-barra').getBoundingClientRect();
-  const painel = [...document.querySelectorAll('.orc-painel')].find(p => !p.hidden);
-  return Math.round(painel.getBoundingClientRect().top - barra.bottom);
+  const barra = document.querySelector('.ab').getBoundingClientRect();
+  const painel = [...document.querySelectorAll('[data-painel]')].find(p => !p.hidden);
+  const r = [...painel.querySelectorAll('*')].map(e => e.getBoundingClientRect()).filter(x => x.height > 0);
+  return Math.round(Math.min(...r.map(x => x.top)) - barra.bottom);
 }
 """
 
-# Folga entre a borda da pílula e o conteúdo visível, em cima e embaixo.
-MEDIR_PILULA = """
+# Folga entre a borda da barra de cima e o conteúdo visível, em cima e embaixo.
+MEDIR_BARRA = """
 () => {
-  const nav = document.querySelector('.nav');
-  const b = nav.getBoundingClientRect();
-  const r = [...nav.querySelectorAll('*')].map(e => e.getBoundingClientRect()).filter(x => x.height > 0);
+  const barra = document.querySelector('aside');
+  const b = barra.getBoundingClientRect();
+  const r = [...barra.querySelectorAll('.app, .burger')].map(e => e.getBoundingClientRect()).filter(x => x.height > 0);
   return [Math.round(Math.min(...r.map(x => x.top)) - b.top), Math.round(b.bottom - Math.max(...r.map(x => x.bottom)))];
 }
 """
@@ -75,7 +76,7 @@ def test_botao_copiar_do_cliente_continua_enviando_o_form_escondido(
 
 
 @pytest.mark.e2e
-def test_pilula_do_cabecalho_no_celular_tem_folga_igual_em_cima_e_embaixo(
+def test_barra_de_cima_no_celular_tem_folga_igual_e_o_menu_abre(
     live_server, page, client, cenario, sem_aceite
 ):
     user, _ = cenario
@@ -83,9 +84,12 @@ def test_pilula_do_cabecalho_no_celular_tem_folga_igual_em_cima_e_embaixo(
     entrar(page, live_server, user, client)
     page.goto(f"{live_server.url}/orcamentos/")
 
-    cima, baixo = page.evaluate(MEDIR_PILULA)
+    cima, baixo = page.evaluate(MEDIR_BARRA)
     assert abs(cima - baixo) <= 2, (cima, baixo)
+    assert not page.locator("#menu-principal").is_visible()
 
-    page.click(".js-nav-toggle")
-    cima, baixo = page.evaluate(MEDIR_PILULA)
-    assert abs(cima - baixo) <= 2, ("menu aberto", cima, baixo)
+    page.get_by_role("button", name="Menu").click()
+    assert page.locator("#menu-principal").is_visible()
+    page.keyboard.press("Escape")
+    assert not page.locator("#menu-principal").is_visible()
+    assert page.evaluate("document.activeElement.className") == "burger"

@@ -32,7 +32,8 @@ LICENCA_PROJETO = "AGPL-3.0"
 # Formato: (nome, versão, licença, observação)
 PROGRAMAS_EXTERNOS: list[tuple[str, str, str, str]] = []
 
-# Fontes distribuídas junto do código (embutidas nos PDFs dos relatórios).
+# Fontes distribuídas junto do código: as do PDF (relatorios/fontes) e as do
+# site (static/fontes), servidas pelo próprio app, sem chamar o Google.
 # Formato: (fonte, arquivos, licença)
 FONTES: list[tuple[str, str, str]] = [
     (
@@ -44,6 +45,21 @@ FONTES: list[tuple[str, str, str]] = [
         "Manrope",
         "`relatorios/fontes/Manrope-*.ttf` (pesos 700 e 800 instanciados da fonte variável)",
         "SIL Open Font License 1.1 (`relatorios/fontes/OFL-Manrope.txt`)",
+    ),
+    (
+        "Manrope (site)",
+        "`static/fontes/manrope-*.woff2`",
+        "SIL Open Font License 1.1 (`static/fontes/OFL-Manrope.txt`)",
+    ),
+    (
+        "Mona Sans (site)",
+        "`static/fontes/mona-sans-*.woff2`",
+        "SIL Open Font License 1.1 (`static/fontes/OFL-MonaSans.txt`)",
+    ),
+    (
+        "Geist Mono (site)",
+        "`static/fontes/geist-mono-*.woff2`",
+        "SIL Open Font License 1.1 (`static/fontes/OFL-GeistMono.txt`)",
     ),
 ]
 
@@ -198,7 +214,7 @@ def main() -> int:
 
     if FONTES:
         linhas += [
-            "## Fontes embutidas nos relatórios",
+            "## Fontes embutidas nos relatórios e no site",
             "",
             "| Fonte | Arquivos | Licença |",
             "|---|---|---|",

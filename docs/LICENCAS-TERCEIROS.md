@@ -32,12 +32,15 @@ O código deste projeto é licenciado sob **AGPL-3.0** (ver `LICENSE`). As bibli
 | psycopg-binary | 3.2.12 | LGPL-3.0-only |
 | typing_extensions | 4.15.0 | PSF-2.0 |
 
-## Fontes embutidas nos relatórios
+## Fontes embutidas nos relatórios e no site
 
 | Fonte | Arquivos | Licença |
 |---|---|---|
 | Inter 4.1 | `relatorios/fontes/Inter-*.ttf` | SIL Open Font License 1.1 (`relatorios/fontes/OFL-Inter.txt`) |
 | Manrope | `relatorios/fontes/Manrope-*.ttf` (pesos 700 e 800 instanciados da fonte variável) | SIL Open Font License 1.1 (`relatorios/fontes/OFL-Manrope.txt`) |
+| Manrope (site) | `static/fontes/manrope-*.woff2` | SIL Open Font License 1.1 (`static/fontes/OFL-Manrope.txt`) |
+| Mona Sans (site) | `static/fontes/mona-sans-*.woff2` | SIL Open Font License 1.1 (`static/fontes/OFL-MonaSans.txt`) |
+| Geist Mono (site) | `static/fontes/geist-mono-*.woff2` | SIL Open Font License 1.1 (`static/fontes/OFL-GeistMono.txt`) |
 
 ## Componentes com licença recíproca (copyleft)
 

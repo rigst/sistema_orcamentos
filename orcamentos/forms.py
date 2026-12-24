@@ -25,16 +25,25 @@ CAMPOS_EVENTO = (
 CAMPOS_CONTRATO = (
     "contrato_razao_social",
     "contrato_cnpj",
+    "contrato_inscricao_estadual",
     "contrato_endereco",
     "contrato_cidade",
     "contrato_cep",
     "contrato_responsavel_nome",
     "contrato_responsavel_documento",
     "contrato_cargo_funcao",
-    "contrato_inscricao_estadual",
     "contrato_telefone",
     "contrato_email",
 )
+
+
+# Título numa linha só: Enter e texto colado não podem gravar quebra de linha
+# (o campo do editor é um textarea que cresce, mas o valor é sempre uma linha).
+def titulo_em_uma_linha(valor) -> str:
+    partes = (parte.strip() for parte in (valor or "").splitlines())
+    return " ".join(parte for parte in partes if parte) or Orcamento.TITULO_GENERICO
+
+
 CAMPOS_AJUSTE_GLOBAL = (
     "desconto_global_valor",
     "desconto_global_percentual",
@@ -118,6 +127,9 @@ class OrcamentoForm(OptimisticLockModelFormMixin, forms.ModelForm):
             "contrato_email": "E-mail",
         }
         widgets = {
+            "titulo": forms.Textarea(
+                attrs={"rows": 1, "data-titulo": "1", "form": "orcamento-main-form"}
+            ),
             "data_emissao": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "validade_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
@@ -230,7 +242,7 @@ class OrcamentoForm(OptimisticLockModelFormMixin, forms.ModelForm):
                 self.fields["validade_em"].initial = validade
         # Ajustes globais ficam ao lado dos totais, fora do <form> principal na
         # página: o atributo `form` os amarra a ele mesmo assim.
-        for nome in CAMPOS_AJUSTE_GLOBAL:
+        for nome in (*CAMPOS_AJUSTE_GLOBAL, "cliente"):
             self.fields[nome].widget.attrs["form"] = "orcamento-main-form"
 
     def _configuracao_da_empresa(self, user):
@@ -252,7 +264,7 @@ class OrcamentoForm(OptimisticLockModelFormMixin, forms.ModelForm):
         return formatar_telefone_br(valor)
 
     def clean_titulo(self):
-        return (self.cleaned_data.get("titulo") or "").strip() or Orcamento.TITULO_GENERICO
+        return titulo_em_uma_linha(self.cleaned_data.get("titulo"))
 
     def clean(self):
         cleaned_data = super().clean()
@@ -295,9 +307,7 @@ class OrcamentoRapidoForm(forms.Form):
         required=False,
         max_length=255,
         label="Título",
-        widget=forms.TextInput(
-            attrs={"class": "ds-input", "placeholder": Orcamento.TITULO_GENERICO}
-        ),
+        widget=forms.TextInput(attrs={"placeholder": Orcamento.TITULO_GENERICO}),
     )
     cliente: forms.ModelChoiceField = forms.ModelChoiceField(
         queryset=None,
@@ -316,7 +326,7 @@ class OrcamentoRapidoForm(forms.Form):
         cast(forms.ModelChoiceField, self.fields["cliente"]).queryset = clientes
 
     def clean_titulo(self):
-        return (self.cleaned_data.get("titulo") or "").strip() or Orcamento.TITULO_GENERICO
+        return titulo_em_uma_linha(self.cleaned_data.get("titulo"))
 
 
 class ItemOrcamentoForm(OptimisticLockModelFormMixin, forms.ModelForm):

@@ -1,50 +1,32 @@
 {% extends "base.html" %}
-
 {% block title %}Atualização dos termos · Orçamentos{% endblock %}
+{% block body_class %}fora{% endblock %}
+{% block casca %}{% endblock %}
 
 {% block content %}
-<div class="legal-page legal-page--portao">
-    <div class="legal-doc">
-        <header class="legal-doc-header">
-            <p class="legal-eyebrow">Atualização</p>
-            <h1>
-                {% if documentos|length > 1 %}Atualizamos dois documentos{% else %}Atualizamos um documento{% endif %}
-            </h1>
-            <p class="legal-lead">
-                Para continuar usando o sistema, leia o que mudou e confirme.
-                Sua conta e seus dados seguem como estão.
-            </p>
-        </header>
-
-        {% for documento in documentos %}
-            <section class="legal-painel">
-                <header class="legal-painel-topo">
-                    <h2>{{ documento.titulo }}</h2>
-                    {% include "legal/_registro.html" %}
-                </header>
-                <div class="legal-corpo legal-corpo--rolagem" tabindex="0" role="region"
-                     aria-label="{{ documento.titulo }} — texto completo">
-                    {{ documento.corpo_seguro }}
-                </div>
-            </section>
-        {% endfor %}
-
-        <form method="post" class="legal-acao">
-            {% csrf_token %}
-            {% include "legal/_checkbox_aceite.html" with field=form.aceite_legal %}
-            <div class="legal-acao-botoes">
-                <button class="btn btn-primary" type="submit">Aceitar e continuar</button>
-            </div>
-        </form>
-
-        {% comment %}
-        Sem onclick inline: a CSP do app só libera script com nonce, então a
-        recusa é um submit de verdade.
-        {% endcomment %}
-        <form method="post" action="{% url 'logout' %}" class="legal-recusa">
-            {% csrf_token %}
-            <p>Prefere não aceitar? <button type="submit" class="link-button">Sair da conta</button>.</p>
-        </form>
+{% comment %}
+  Reaceite (60). Sem onclick inline: a CSP do app só libera script com
+  nonce, então a recusa é um submit de verdade (form separado, botão à
+  esquerda pelo atributo `form`).
+{% endcomment %}
+<div class="cena">
+    <div class="w cab">
+        <div>
+            <h1>{% if documentos|length > 1 %}Atualizamos dois documentos{% else %}Atualizamos um documento{% endif %}</h1>
+            <p class="s">Para continuar usando o sistema, leia o que mudou e confirme. Tua conta e teus dados seguem como estão.</p>
+        </div>
     </div>
+</div>
+<div class="w port">
+    {% include "legal/_portao_docs.html" %}
+    <form method="post">
+        {% csrf_token %}
+        {% include "legal/_checkbox_aceite.html" with field=form.aceite_legal %}
+        <div class="pe">
+            <button class="b2" type="submit" form="form-recusa">Sair da conta</button>
+            <button class="b" type="submit">Aceitar e continuar</button>
+        </div>
+    </form>
+    <form method="post" action="{% url 'logout' %}" id="form-recusa">{% csrf_token %}</form>
 </div>
 {% endblock %}

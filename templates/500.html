@@ -3,24 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Erro interno — Stölben Orçamentos</title>
-    <link rel="stylesheet" href="/static/css/stolben-ui.css">
-    <link rel="stylesheet" href="/static/css/app-overrides.css">
+    <title>Algo deu errado · Orçamentos</title>
+    <meta name="theme-color" content="#111110">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/css/fontes.css">
+    <link rel="stylesheet" href="/static/css/orcamentos.css">
 </head>
-<body class="ds-root">
-    <div class="ds-shell">
-        <main class="container">
-            <section class="error-page">
-                <div class="ds-card error-card">
-                    <span class="ds-kicker">Erro 500</span>
-                    <h2 class="ds-h2">Algo deu errado</h2>
-                    <p>Tivemos um problema ao processar a sua solicitação. Tente novamente em alguns instantes.</p>
-                    <div class="inline-actions">
-                        <a class="ds-btn ds-btn--solid" href="/">Voltar ao início</a>
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
+<body class="fora vazio">
+    <main id="conteudo">
+        <div class="cena">
+            <div class="tx">
+                <a class="marca-erro" href="/"><svg class="logo" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 4h40a2 2 0 0 1 2 2v54l-6-5-5 5-6-5-5 5-6-5-5 5-6-5-5 5V6a2 2 0 0 1 2-2Z" fill="currentColor"/><path class="logo-l" d="M21 19h22M21 30h14M21 41h22" stroke-width="5"/></svg>Orçamentos</a>
+                <h1>Algo deu errado</h1>
+                <p class="s">Erro 500. O problema foi nosso. Tente de novo em alguns instantes.</p>
+                <div class="ac"><a class="b" href="/">Voltar ao início</a></div>
+            </div>
+            <div class="bl" aria-hidden="true"></div>
+        </div>
+    </main>
 </body>
 </html>

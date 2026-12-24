@@ -1,0 +1,58 @@
+{% comment %}
+  A proposta como o cliente recebe, na ordem do PDF. Lê de
+  relatorios.conteudo_orcamento.montar_orcamento (o mesmo que o PDF usa).
+  `resumo`: versão do início (conteudo_orcamento.resumir), só cabeçalho,
+  dados e os primeiros itens.
+{% endcomment %}
+{% if proposta.empresa or proposta.contato or configuracao.logo %}
+    <div class="ah">
+        <p>{% if configuracao.logo %}<img src="{% url 'relatorios:configuracao_logo' configuracao.pk %}" alt="Logo da empresa">{% else %}<b>{{ proposta.empresa }}</b>{% endif %}</p>
+        {% if proposta.contato %}<p class="t2">{% for linha in proposta.contato %}{{ linha }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+    </div>
+{% endif %}
+{% if not resumo %}<p class="rot t2">{{ proposta.rotulo }} · {{ proposta.numero }}</p>{% endif %}
+<h2>{{ proposta.titulo }}</h2>
+{% if proposta.selo and not resumo %}<p class="selo"><b>{{ proposta.selo.titulo }}</b> · {{ proposta.selo.detalhe }}</p>{% endif %}
+<dl class="{% if not resumo %}faixa{% endif %}">
+    {% for campo in proposta.faixa %}{% if not resumo or forloop.counter <= 3 %}
+        <div><dt>{{ campo.rotulo }}</dt><dd>{{ campo.valor }}</dd></div>
+    {% endif %}{% endfor %}
+</dl>
+{% if proposta.evento and not resumo %}
+    <dl>
+        {% for campo in proposta.evento %}<div><dt>{{ campo.rotulo }}</dt><dd>{{ campo.valor }}</dd></div>{% endfor %}
+    </dl>
+{% endif %}
+{% if proposta.apresentacao and not resumo %}
+    <h3>Apresentação</h3>
+    <p class="txt-p">{{ proposta.apresentacao }}</p>
+{% endif %}
+{% if not resumo %}<h3>Itens</h3>{% endif %}
+<table>
+    {% for grupo in proposta.grupos %}
+        {% if proposta.com_cabecalho_de_categoria %}
+            <tr class="g"><th scope="rowgroup">{{ grupo.nome }}</th><td class="d"></td><td class="d"></td><td class="v">{{ grupo.subtotal }}</td></tr>
+        {% endif %}
+        {% for linha in grupo.itens %}
+            <tr{% if forloop.last %} class="l"{% endif %}>
+                <th scope="row">{{ linha.nome }}{% if not resumo %}{% for d in linha.detalhe %}<span class="det">{{ d }}</span>{% endfor %}{% endif %}</th>
+                <td class="v d">{{ linha.quantidade }} {{ linha.unidade }}</td>
+                <td class="v d">{{ linha.valor_unitario }}</td>
+                <td class="v">{{ linha.subtotal }}</td>
+            </tr>
+        {% endfor %}
+    {% endfor %}
+</table>
+{% if not resumo %}
+    <div class="conta">
+        {% for linha in proposta.conta %}
+            <p><span class="t2">{{ linha.rotulo }}</span><span class="v{% if linha.sinal == '-' %} ds{% endif %}">{% if linha.sinal == '-' %}−{% elif linha.sinal == '+' %}+{% endif %}{{ linha.valor }}</span></p>
+        {% endfor %}
+        <p class="tt"><span>Total</span><span>{{ proposta.total }}</span></p>
+    </div>
+    {% for secao in proposta.secoes %}
+        <h3>{{ secao.titulo }}</h3>
+        <p class="txt-p">{{ secao.texto }}</p>
+    {% endfor %}
+    {% if proposta.rodape %}<p class="t2 txt-p">{{ proposta.rodape }}</p>{% endif %}
+{% endif %}

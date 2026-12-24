@@ -1,175 +1,108 @@
 {% extends "base.html" %}
-{% load static br_format querystring %}
+{% load static br_format ui %}
 
 {% block title %}Início · Orçamentos{% endblock %}
-{% block extra_head %}<script src="{% static 'js/lista-orcamentos.js' %}" defer></script>{% endblock %}
+{% block body_class %}{% if inicio_vazio %}vazio{% elif destaque %}inicio{% else %}inicio filtro{% endif %}{% endblock %}
 
 {% block content %}
-<section>
-    <header class="inicio-hero">
-        <picture class="inicio-hero-fundo">
-            <source media="(max-width: 760px)" srcset="{% static 'img/inicio-fundo-1200.webp' %}">
-            <img src="{% static 'img/inicio-fundo.webp' %}" alt="" width="2400" height="750" fetchpriority="high">
-        </picture>
-        <div class="inicio-hero-conteudo">
-            <h1 class="inicio-saudacao">{{ saudacao }}{% if user.primeiro_nome %}, {{ user.primeiro_nome }}{% endif %}.</h1>
-            <figure class="inicio-frase">
-                <blockquote>{{ frase.texto }}</blockquote>
-                {% if frase.autor %}<figcaption>{{ frase.autor }}</figcaption>{% endif %}
-            </figure>
-            <p class="inicio-resumo">{{ resumo_inicio.total }} proposta{{ resumo_inicio.total|pluralize }}{% if resumo_inicio.rascunhos %} · {{ resumo_inicio.rascunhos }} em rascunho{% endif %}{% if resumo_inicio.enviados %} · {{ resumo_inicio.enviados }} aguardando resposta{% endif %}</p>
+{% if inicio_vazio %}
+    <div class="cena">
+        <div class="tx">
+            <p class="s">{{ saudacao }}{% if user.primeiro_nome %}, {{ user.primeiro_nome }}{% endif %}.</p>
+            <h1>Tua primeira proposta começa aqui</h1>
+            <p class="s">Pode ser em branco ou a partir do memorial do edital.</p>
+            {% if user.pode_gerenciar_orcamentos %}
+                <div class="ac"><a class="b" href="{% url 'orcamentos:novo' %}">{% icone "mais" %}Novo orçamento</a></div>
+            {% endif %}
         </div>
-        {% if user.pode_gerenciar_orcamentos %}
-            <a class="ds-btn ds-btn--solid inicio-novo" href="{% url 'orcamentos:novo' %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Novo orçamento
-            </a>
-        {% endif %}
-        <p class="inicio-credito">Foto: Jeremy Yap (CC0)</p>
-    </header>
-
-    {% if recentes %}
-        <section class="recentes" aria-labelledby="recentes-titulo">
-            <h2 class="ds-h3" id="recentes-titulo">Continuar de onde parou</h2>
-            <div class="recentes-grade">
-                {% for recente in recentes %}
-                    <a class="ds-card recente" style="--orc-cor: {{ recente.cor_identificacao }};" href="{% if user.pode_gerenciar_orcamentos and recente.status == 'rascunho' %}{% url 'orcamentos:editar' recente.pk %}{% else %}{% url 'orcamentos:visualizar' recente.pk %}{% endif %}">
-                        <span class="recente-topo">
-                            <span class="orc-marca" aria-hidden="true">{{ recente.iniciais }}</span>
-                            <span class="recente-ident">
-                                <span class="recente-numero">{{ recente.numero }}</span>
-                                <span class="badge status-{{ recente.status }}">{{ recente.get_status_display }}</span>
-                            </span>
-                        </span>
-                        <strong class="recente-titulo">{{ recente.titulo }}</strong>
-                        <span class="recente-cliente">{{ recente.cliente_exibicao }}</span>
-                        <span class="recente-total money">{{ recente.total_final|brl }}</span>
-                    </a>
-                {% endfor %}
+        <div class="bl" aria-hidden="true"><p class="v">Título do orçamento</p><p>Cliente a definir</p></div>
+    </div>
+{% else %}
+    {% if destaque %}
+        <div class="cena">
+            <div class="tx">
+                <p class="s">{{ saudacao }}{% if user.primeiro_nome %}, {{ user.primeiro_nome }}{% endif %}. {% if destaque_editavel %}Continua daqui:{% else %}O mais recente:{% endif %}</p>
+                <h1>{{ destaque.titulo }}</h1>
+                <p class="s li">{% with letra=destaque.status|status_letra %}<span class="tg{% if letra != 'r' %} s-{{ letra }}{% endif %}">{{ destaque.get_status_display }}</span>{% endwith %}{{ destaque.cliente_exibicao }}</p>
+                <p class="v">{{ destaque.total_final|brl }}</p>
+                <div class="ac">
+                    {% if destaque_editavel %}
+                        <a class="b" href="{% url 'orcamentos:editar' destaque.pk %}">Continuar orçamento</a>
+                    {% else %}
+                        <a class="b" href="{% url 'orcamentos:visualizar' destaque.pk %}">Abrir orçamento</a>
+                    {% endif %}
+                    <a class="b2" href="{% url 'relatorios:orcamento_pdf' destaque.pk %}">Ver PDF</a>
+                </div>
             </div>
-        </section>
-        <h2 class="ds-h3 lista-todos">Histórico</h2>
-    {% endif %}
-
-    <form method="get" class="ds-toolbar lista-filtros" data-autosubmit="1">
-        <span class="ds-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input aria-label="Buscar orçamentos" class="ds-input" type="search" name="q" placeholder="Buscar número, cliente…" value="{{ busca }}" />
-        </span>
-        <select aria-label="Filtrar por situação" name="ativo" class="ds-select ds-select--auto">
-            <option value="ativos" {% if ativo != "inativos" %}selected{% endif %}>Ativos</option>
-            <option value="inativos" {% if ativo == "inativos" %}selected{% endif %}>Inativos</option>
-        </select>
-        <label class="visually-hidden" for="filtro-status">Status</label>
-        <select id="filtro-status" name="status" class="ds-select ds-select--auto">
-            <option value="">Todos os status</option>
-            {% for valor, rotulo in status_choices %}
-                <option value="{{ valor }}" {% if status == valor %}selected{% endif %}>{{ rotulo }}</option>
-            {% endfor %}
-        </select>
-        <select aria-label="Ordenar orçamentos" name="sort" class="ds-select ds-select--auto">
-            <option value="recentes" {% if sort == "recentes" %}selected{% endif %}>Mais recentes</option>
-            <option value="numero" {% if sort == "numero" %}selected{% endif %}>Número</option>
-            <option value="cliente" {% if sort == "cliente" %}selected{% endif %}>Cliente</option>
-            <option value="data" {% if sort == "data" %}selected{% endif %}>Emissão</option>
-            <option value="valor_maior" {% if sort == "valor_maior" %}selected{% endif %}>↑ Valor</option>
-            <option value="valor_menor" {% if sort == "valor_menor" %}selected{% endif %}>↓ Valor</option>
-        </select>
-        <button class="ds-icon-btn" type="submit" title="Buscar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
-    </form>
-
-    {% if orcamentos %}
-        <div class="ds-table-wrap">
-            <table class="ds-table">
-                <thead>
-                    <tr>
-                        <th class="col-marca"><span class="visually-hidden">Cor</span></th>
-                        <th>Orçamento</th>
-                        <th>Cliente</th>
-                        <th>Título</th>
-                        <th>Status</th>
-                        <th class="ds-td-num">Total final</th>
-                        <th class="actions-col">Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for orcamento in orcamentos %}
-                        <tr class="linha-orcamento" style="--orc-cor: {{ orcamento.cor_identificacao }};" data-href="{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}{% url 'orcamentos:editar' orcamento.pk %}{% else %}{% url 'orcamentos:visualizar' orcamento.pk %}{% endif %}">
-                            <td class="col-marca"><span class="orc-marca" aria-hidden="true">{{ orcamento.iniciais }}</span></td>
-                            <td class="budget-main-cell col-principal">
-                                <a class="linha-orcamento-link" href="{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}{% url 'orcamentos:editar' orcamento.pk %}{% else %}{% url 'orcamentos:visualizar' orcamento.pk %}{% endif %}"><strong>{{ orcamento.numero }}</strong></a>
-                                <span class="table-subline">Emissão: {{ orcamento.data_emissao|date:"d/m/Y" }}</span>
-                                <span class="table-subline table-subline-muted">Validade: {% if orcamento.validade_em %}{{ orcamento.validade_em|date:"d/m/Y" }}{% else %}-{% endif %}</span>
-                            </td>
-                            <td class="budget-meta-cell" data-label="Cliente">
-                                <strong>{{ orcamento.cliente_exibicao }}</strong>
-                            </td>
-                            <td class="budget-title-cell" data-label="Título">
-                                <strong>{{ orcamento.titulo }}</strong>
-                            </td>
-                            <td data-label="Status">
-                                {% include "orcamentos/partials/status_seletor.html" with transicoes_status=orcamento.transicoes %}
-                                {% if not orcamento.ativo %}
-                                    <span class="ds-badge ds-badge--danger">Inativo</span>
-                                {% endif %}
-                            </td>
-                            <td class="ds-td-num money col-destaque" data-label="Total">
-                                <strong>{{ orcamento.total_final|brl }}</strong>
-                            </td>
-                            <td class="actions-col">
-                                <div class="ds-row-actions">
-                                    <a class="ds-icon-btn" href="{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}{% url 'orcamentos:editar' orcamento.pk %}{% else %}{% url 'orcamentos:visualizar' orcamento.pk %}{% endif %}" title="{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}Editar{% else %}Ver{% endif %}" aria-label="{% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}Editar orçamento{% else %}Ver orçamento{% endif %}">
-                                        {% if user.pode_gerenciar_orcamentos and orcamento.status == 'rascunho' %}
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                                        {% else %}
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                                        {% endif %}
-                                    </a>
-                                    <a class="ds-icon-btn" href="{% url 'relatorios:orcamento_central' orcamento.pk %}" title="Relatórios" aria-label="Ver relatórios">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-                                    </a>
-                                    {% if user.pode_gerenciar_orcamentos %}
-                                        <form method="post" action="{% url 'orcamentos:duplicar' orcamento.pk %}" class="form-inline">
-                                            {% csrf_token %}
-                                            <button class="ds-icon-btn" type="submit" title="Duplicar" aria-label="Duplicar orçamento">
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                                            </button>
-                                        </form>
-                                        <a class="ds-icon-btn {% if orcamento.ativo %}{% else %}{% endif %}" href="{% url 'orcamentos:excluir' orcamento.pk %}" title="{% if orcamento.ativo %}Inativar{% else %}Reativar{% endif %}" aria-label="{% if orcamento.ativo %}Inativar orçamento{% else %}Reativar orçamento{% endif %}">
-                                            {% if orcamento.ativo %}
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                                            {% else %}
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
-                                            {% endif %}
-                                        </a>
-                                    {% endif %}
-                                </div>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="fo via d"></div>
+            <div class="fo pr" aria-hidden="true">{% include "relatorios/partials/folha_orcamento.html" with proposta=destaque_folha resumo=True %}</div>
         </div>
+        <div class="w">
+            <div class="hd">
+                <h2>Orçamentos</h2>
+                {% if user.pode_gerenciar_orcamentos %}<a class="b" href="{% url 'orcamentos:novo' %}">{% icone "mais" %}<span aria-hidden="true">Novo<span class="d"> orçamento</span></span><span class="vh">Novo orçamento</span></a>{% endif %}
+            </div>
     {% else %}
-        <div class="ds-table-wrap">
-            <div class="ds-empty">
-                <span class="ds-icon-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-                </span>
-                <h3 class="ds-h3">Nenhum orçamento encontrado</h3>
-                <p>Crie o primeiro orçamento para começar.</p>
-                {% if user.pode_gerenciar_orcamentos %}
-                    <a class="ds-btn ds-btn--solid ds-empty-acao" href="{% url 'orcamentos:novo' %}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Novo orçamento
-                    </a>
-                {% endif %}
+        <div class="cena">
+            <div class="w cab">
+                <div>
+                    <h1>Orçamentos</h1>
+                    <p class="s">{% if filtrando %}Resultado da busca.{% else %}Os mais recentes primeiro.{% endif %}</p>
+                </div>
+                {% if user.pode_gerenciar_orcamentos %}<div class="ac"><a class="b" href="{% url 'orcamentos:novo' %}">{% icone "mais" %}Novo orçamento</a></div>{% endif %}
             </div>
         </div>
+        <div class="w lst">
     {% endif %}
 
-    {% include "partials/pagination.html" with page_obj=page_obj %}
-</section>
+            <form method="get" class="tl" role="search" aria-label="Filtrar orçamentos" data-autosubmit>
+                <span class="bu">{% icone "buscar" %}<input type="search" name="q" aria-label="Buscar número ou cliente" placeholder="Buscar número ou cliente" value="{{ busca }}"></span>
+                <label class="vh" for="filtro-ativo">Situação</label><select name="ativo" id="filtro-ativo" class="sel-ativo">
+                    <option value="ativos"{% if ativo != "inativos" %} selected{% endif %}>Ativos</option>
+                    <option value="inativos"{% if ativo == "inativos" %} selected{% endif %}>Inativos</option>
+                </select>
+                <label class="vh" for="filtro-status">Status</label><select name="status" id="filtro-status">
+                    <option value="">Todos os status</option>
+                    {% for valor, rotulo in status_choices %}<option value="{{ valor }}"{% if status == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+                </select>
+                <label class="vh" for="filtro-sort">Ordenar</label><select name="sort" id="filtro-sort">
+                    <option value="recentes"{% if sort == "recentes" %} selected{% endif %}>Mais recentes</option>
+                    <option value="numero"{% if sort == "numero" %} selected{% endif %}>Número</option>
+                    <option value="cliente"{% if sort == "cliente" %} selected{% endif %}>Cliente</option>
+                    <option value="data"{% if sort == "data" %} selected{% endif %}>Emissão</option>
+                    <option value="valor_maior"{% if sort == "valor_maior" %} selected{% endif %}>Maior valor</option>
+                    <option value="valor_menor"{% if sort == "valor_menor" %} selected{% endif %}>Menor valor</option>
+                </select>
+                <noscript><button class="b2" type="submit">Filtrar</button></noscript>
+            </form>
+
+            {% if orcamentos %}
+                <table class="lista">
+                    <thead class="vh">
+                        <tr>
+                            <th class="c-mini"><span class="vh">Situação</span></th>
+                            <th>Orçamento e cliente</th>
+                            <th class="c-num d">Número</th>
+                            <th class="c-st">Status</th>
+                            <th class="c-v n">Total</th>
+                            <th class="acoes"><span class="vh">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orcamento in orcamentos %}{% include "orcamentos/partials/linha_orcamento.html" %}{% endfor %}
+                    </tbody>
+                </table>
+                {% include "partials/pagination.html" with page_obj=page_obj %}
+                <div class="fim"></div>
+            {% else %}
+                <div class="nada">
+                    <h3>Nenhum orçamento encontrado</h3>
+                    <p>{% if busca %}Nada com “{{ busca }}”{% else %}Nada{% endif %} nos filtros escolhidos.</p>
+                    <a class="b2" href="{% url 'orcamentos:lista' %}">Limpar filtros</a>
+                </div>
+            {% endif %}
+        </div>
+{% endif %}
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/lista-orcamentos.js' %}"></script>{% endblock %}

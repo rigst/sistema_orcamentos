@@ -14,6 +14,7 @@ from core.tenancy import (
 )
 from orcamentos.models import Orcamento
 
+from . import folha
 from .exporters import (
     gerar_docx_memorial_descritivo,
     gerar_excel_orcamento,
@@ -116,34 +117,25 @@ def orcamento_relatorio_central(request, pk):
         ),
         pk=pk,
     )
+    configuracao = obter_configuracao_do_orcamento(orcamento, request.user)
     if request.method == "POST":
         if not request.user.pode_gerenciar_orcamentos:
             raise PermissionDenied
-        campos_opcoes = [
-            "mostrar_ajustes_no_relatorio",
-            "mostrar_descricao_inicial_no_relatorio",
-            "mostrar_observacoes_gerais_no_relatorio",
-            "mostrar_rodape_institucional_no_relatorio",
-            "mostrar_contatos_evento_no_memorial",
-            "mostrar_financeiro_no_memorial",
-            "mostrar_dados_contratuais_no_memorial",
-            "mostrar_informacoes_complementares_no_memorial",
-        ]
-        for campo in campos_opcoes:
-            setattr(orcamento, campo, request.POST.get(campo) == "on")
-        orcamento.save(update_fields=[*campos_opcoes, "atualizado_em"])
+        folha.salvar_opcoes(orcamento, request.POST)
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return folha.resposta_folhas(request, orcamento, configuracao)
         messages.success(request, "Opções do relatório atualizadas.")
         return redirect("relatorios:orcamento_central", pk=orcamento.pk)
-    configuracao = obter_configuracao_do_orcamento(orcamento, request.user)
-    alerta_status = obter_alerta_status(orcamento)
     return render(
         request,
         "relatorios/orcamento_central.html",
         {
             "orcamento": orcamento,
             "configuracao": configuracao,
-            "alerta_status": alerta_status,
-            "subtotais_categoria": orcamento.subtotais_por_categoria(),
+            "alerta_status": obter_alerta_status(orcamento),
+            "opcoes_orcamento": folha.opcoes_marcadas(orcamento, folha.OPCOES_ORCAMENTO),
+            "opcoes_memorial": folha.opcoes_marcadas(orcamento, folha.OPCOES_MEMORIAL),
+            **folha.contexto_folhas(orcamento, configuracao),
         },
     )
 

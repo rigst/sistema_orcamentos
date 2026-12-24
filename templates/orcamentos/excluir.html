@@ -1,32 +1,8 @@
-{% extends "base.html" %}
-
+{% extends "partials/confirmacao.html" %}
 {% block title %}{{ acao|capfirst }} orçamento{% endblock %}
-
-{% block content %}
-<section>
-    <div class="section-heading">
-        <div>
-            <h2 class="ds-h2">{{ acao|capfirst }} orçamento</h2>
-            <p>Revise a operação antes de confirmar a mudança de disponibilidade do orçamento.</p>
-        </div>
-        <div class="inline-actions">
-            <a class="ds-icon-btn" href="{% url 'orcamentos:lista' %}" title="Voltar" aria-label="Voltar">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                <span class="visually-hidden">Voltar</span>
-            </a>
-        </div>
-    </div>
-
-    <div class="form-secao confirmacao">
-        <p>Tem certeza que deseja {{ acao }} o orçamento <strong>{{ orcamento.numero }}</strong>?</p>
-
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-acoes">
-                <a class="ds-btn ds-btn--ghost" href="{% url 'orcamentos:lista' %}">Cancelar</a>
-                <button class="ds-btn ds-btn--solid" type="submit">{{ acao|capfirst }}</button>
-            </div>
-        </form>
-    </div>
-</section>
-{% endblock %}
+{% block volta_url %}{% url 'orcamentos:lista' %}{% endblock %}
+{% block volta_texto %}Voltar ao início{% endblock %}
+{% block titulo_conf %}{{ acao|capfirst }} orçamento{% endblock %}
+{% block texto_conf %}{% if acao == "inativar" %}O orçamento <b>{{ orcamento.numero }}, {{ orcamento.titulo }}</b>, sai da lista de ativos. Nada é apagado e dá para reativar depois.{% else %}O orçamento <b>{{ orcamento.numero }}, {{ orcamento.titulo }}</b>, volta para a lista de ativos.{% endif %}{% endblock %}
+{% block cancelar_url %}{% url 'orcamentos:lista' %}{% endblock %}
+{% block botao_conf %}{{ acao|capfirst }} orçamento{% endblock %}

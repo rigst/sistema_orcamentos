@@ -123,7 +123,7 @@
       limparErros();
       aplicarResposta(corpo);
       mostrar("Tudo salvo", "ok");
-    } catch (error_) {
+    } catch {
       mostrar("Sem conexão. Vou tentar de novo.", "erro");
       timer = setTimeout(() => void salvar(), 4000);
     } finally {
@@ -189,7 +189,7 @@
         CHAVE_POSICAO,
         JSON.stringify({ y: window.scrollY, aviso: corpo.mensagem || "" })
       );
-    } catch (error_) {
+    } catch {
       // sem sessionStorage, só recarrega no topo
     }
     location.reload();
@@ -224,7 +224,7 @@
       window.scrollTo(0, salvo.y || 0);
       if (salvo.aviso) mostrar(salvo.aviso, "ok");
     }
-  } catch (error_) {
+  } catch {
     // ignora
   }
 

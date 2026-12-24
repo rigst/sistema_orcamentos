@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load br_format ui %}
+
+{% block title %}{{ item.nome }}{% endblock %}
+
+{% block content %}
+{% comment %}Item do catálogo só para ler (40).{% endcomment %}
+<div class="cena">
+    <div class="w cab volta">
+        <div>
+            <a class="bk" href="{% url 'catalogo:item_lista' %}">{% icone "voltar" %}Voltar para o catálogo</a>
+            <h1>{{ item.nome }}</h1>
+            <p class="s">{{ item.codigo }}, em {{ item.categoria.nome|default:"Sem categoria" }}.{% if not item.ativo %} Inativo.{% endif %}</p>
+        </div>
+        {% if user.pode_gerenciar_catalogo %}
+            <div class="ac"><a class="b" href="{% url 'catalogo:item_editar' item.pk %}">Editar item</a></div>
+        {% endif %}
+    </div>
+</div>
+<div class="w form">
+    <section class="sec">
+        <div><h2>Dados do item</h2></div>
+        <dl class="g2">
+            <div><dt>Unidade</dt><dd>{{ item.get_unidade_medida_display }}</dd></div>
+            <div><dt>Valor padrão</dt><dd>{{ item.valor_unitario_padrao|brl }}</dd></div>
+            <div><dt>Descrição padrão</dt><dd class="txt-p">{{ item.descricao_padrao|default:"Sem descrição" }}</dd></div>
+            <div><dt>Observações</dt><dd class="txt-p">{{ item.observacoes|default:"Sem observações" }}</dd></div>
+        </dl>
+    </section>
+</div>
+{% endblock %}

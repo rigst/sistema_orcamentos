@@ -1,45 +1,38 @@
 {% extends "base.html" %}
+{% load ui %}
 
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block content %}
-<section>
-    <div class="section-heading page-head">
+{% comment %}Importar categorias e itens de uma planilha (42).{% endcomment %}
+<div class="cena">
+    <div class="w cab volta">
         <div>
-            <a class="page-back" href="{% url 'catalogo:item_lista' %}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                Voltar para itens
-            </a>
-            <h2 class="ds-h2">{{ titulo }}</h2>
-            <p>Importe categorias e itens em um arquivo Excel `.xlsx` com cabeçalho na primeira linha.</p>
+            <a class="bk" href="{% url 'catalogo:item_lista' %}">{% icone "voltar" %}Voltar para o catálogo</a>
+            <h1>{{ titulo }}</h1>
+            <p class="s">Traz categorias e itens de um arquivo .xlsx com cabeçalho na primeira linha.</p>
         </div>
     </div>
-
-    <form method="post" enctype="multipart/form-data" class="form-secoes">
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-                <div class="ds-alert ds-alert--danger">
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            <div class="ds-alert ds-alert--info">
-                <strong>Colunas esperadas:</strong> categoria, item, valor, unidade, descrição, observação.
-                As unidades aceitas incluem `m`, `m2`, `m3`, `un`, `unid.` e `-`.
-            </div>
-
-            <fieldset class="form-secao">
-                <legend class="form-secao-titulo">Arquivo</legend>
-                <label for="{{ form.arquivo.id_for_label }}">Arquivo Excel</label>
-                {{ form.arquivo }}
-                {{ form.arquivo.errors }}
-            </fieldset>
-            <div class="form-acoes">
-                <a class="ds-btn ds-btn--ghost" href="{% url 'catalogo:item_lista' %}">Voltar</a>
-                <button class="ds-btn ds-btn--solid" type="submit">Importar</button>
-            </div>
-    </form>
-</section>
+</div>
+<form method="post" enctype="multipart/form-data" class="w form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
+    {% endif %}
+    <section class="sec">
+        <div><h2>Arquivo</h2></div>
+        <div>{% include "partials/campo_arquivo.html" with campo=form.arquivo rotulo="Arquivo Excel" ajuda="Arquivo .xlsx" %}</div>
+    </section>
+    <section class="sec">
+        <div><h2>Colunas esperadas</h2></div>
+        <div>
+            <p>Categoria, item, valor, unidade, descrição, observação.</p>
+            <p class="t2 espaco-p">Unidades aceitas: m, m2, m3, un, unid. e “-”.</p>
+        </div>
+    </section>
+    <div class="pe">
+        <a class="b2" href="{% url 'catalogo:item_lista' %}">Voltar</a>
+        <button class="b" type="submit">Importar itens</button>
+    </div>
+</form>
 {% endblock %}

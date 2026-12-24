@@ -451,7 +451,7 @@ class OrcamentoViewsTests(TestCase):
         response = self.client.get(reverse("orcamentos:editar", args=[self.orcamento.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "modo somente leitura")
+        self.assertContains(response, "Teu perfil só visualiza")
 
     def test_visualizacao_dedicada_bloqueia_edicao_geral_e_itens(self):
         item = ItemOrcamento.objects.create(
@@ -466,10 +466,7 @@ class OrcamentoViewsTests(TestCase):
         response = self.client.get(reverse("orcamentos:visualizar", args=[self.orcamento.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "modo estritamente visual")
-        self.assertContains(
-            response, "Esta tela é exclusiva para consulta e não permite alterações."
-        )
+        self.assertContains(response, "Esta tela é só para consulta.")
         self.assertNotContains(response, "Salvar orçamento")
         self.assertNotContains(response, "Adicionar item")
         self.assertNotContains(
@@ -550,9 +547,7 @@ class OrcamentoViewsTests(TestCase):
         response = self.client.get(reverse("orcamentos:editar", args=[self.orcamento.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response, "Somente orçamentos em rascunho podem ser editados nesta página."
-        )
+        self.assertContains(response, "Só rascunho pode ser editado.")
         self.assertNotContains(response, "Adicionar item")
 
     def test_orcamento_fora_de_rascunho_fica_em_modo_somente_leitura_na_edicao(self):
@@ -564,9 +559,7 @@ class OrcamentoViewsTests(TestCase):
                 response = self.client.get(reverse("orcamentos:editar", args=[self.orcamento.pk]))
 
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(
-                    response, "Somente orçamentos em rascunho podem ser editados nesta página."
-                )
+                self.assertContains(response, "Só rascunho pode ser editado.")
                 self.assertNotContains(response, "Adicionar item")
 
     def test_orcamento_fora_de_rascunho_nao_pode_salvar_edicao(self):

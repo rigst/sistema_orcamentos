@@ -151,7 +151,7 @@ class CatalogoValidacaoTests(TestCase):
         self.assertContains(categoria_response, "Salvar categoria")
 
         self.assertEqual(item_response.status_code, 200)
-        self.assertContains(item_response, "Voltar para itens")
+        self.assertContains(item_response, "Voltar para o catálogo")
         self.assertContains(item_response, "Salvar item")
 
 
@@ -231,7 +231,8 @@ class CatalogoListaTests(TestCase):
         response = self.client.get(reverse("catalogo:item_lista"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "m2")
+        # Rótulo curto, o mesmo do PDF ("m²"), e não o nome por extenso.
+        self.assertContains(response, "por m²")
         self.assertNotContains(response, "Metro quadrado")
 
     def test_lista_exibe_categoria_com_cor(self):
@@ -278,7 +279,7 @@ class CatalogoListaTests(TestCase):
 
         self.assertContains(todos, "Iluminação")
         self.assertContains(todos, "Sonorização")
-        self.assertContains(todos, "+ Categoria")
+        self.assertContains(todos, "Nova categoria")
         self.assertContains(filtrado, "Refletor LED")
         self.assertNotContains(filtrado, "Caixa de som")
         self.assertEqual(filtrado.context["categoria_atual"], luz)
@@ -396,7 +397,7 @@ class CatalogoAtualizacaoTests(TestCase):
         response = self.client.get(reverse("catalogo:categoria_editar", args=[categoria.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "itens do catálogo vinculados")
+        self.assertContains(response, "Muda também nos itens do catálogo")
 
     def test_edicao_de_categoria_sem_troca_de_cor_exibe_mensagem_de_propagacao(self):
         categoria = CategoriaItem.objects.create(nome="Categoria Base", descricao="Inicial")
@@ -580,4 +581,4 @@ class CatalogoImportacaoExcelTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         conteudo = response.content.decode("utf-8")
-        self.assertLess(conteudo.index(">Voltar<"), conteudo.index(">Importar<"))
+        self.assertLess(conteudo.index(">Voltar<"), conteudo.index(">Importar itens<"))

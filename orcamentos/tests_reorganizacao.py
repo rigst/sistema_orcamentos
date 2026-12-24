@@ -76,7 +76,7 @@ class StatusNoCabecalhoTests(BaseFluxoTests):
 
         resposta = self.client.get(reverse("orcamentos:editar", args=[orcamento.pk]))
 
-        self.assertContains(resposta, 'class="status-menu"')
+        self.assertContains(resposta, f'id="status-{orcamento.pk}" data-menu-lista')
         self.assertContains(
             resposta, reverse("orcamentos:alterar_status", args=[orcamento.pk, "enviado"])
         )
@@ -116,8 +116,9 @@ class StatusNoCabecalhoTests(BaseFluxoTests):
 
         resposta = self.client.get(reverse("orcamentos:visualizar", args=[orcamento.pk]))
 
-        self.assertNotContains(resposta, 'class="status-menu"')
-        self.assertContains(resposta, "status-rascunho")
+        self.assertNotContains(resposta, f'id="status-{orcamento.pk}"')
+        self.assertNotContains(resposta, "alterar_status")
+        self.assertContains(resposta, '<span class="tg">Rascunho</span>')
 
 
 class ContratoDoClienteTests(BaseFluxoTests):

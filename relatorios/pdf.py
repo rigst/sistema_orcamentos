@@ -16,9 +16,8 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from core.formatting import formatar_decimal_br
-
 from . import conteudo as c
+from . import conteudo_orcamento as co
 from .pdf_estilo import (
     AZUL,
     LARGURA_UTIL,
@@ -99,44 +98,35 @@ def _larguras():
     return [w if w else LARGURA_UTIL - fixas for w in _COLUNAS]
 
 
-def _linha_item(numero: int, item, mostrar_ajustes: bool, est) -> list:
-    detalhe = []
-    if item.codigo_item:
-        detalhe.append(texto(item.codigo_item))
-    descricao = (item.descricao or "").strip()
-    if descricao and descricao != item.nome:
-        detalhe.append(texto(descricao))
-    if mostrar_ajustes:
-        detalhe += [texto(a) for a in c.ajustes_do_item(item)]
-    celula_item = [Paragraph(texto(item.nome), est["celula_nome"])]
-    if detalhe:
-        celula_item.append(Paragraph("<br/>".join(detalhe), est["celula_detalhe"]))
-    quantidade = f"{formatar_decimal_br(item.quantidade)}{NBSP}{texto(c.unidade_curta(item))}"
+def _linha_item(linha: co.LinhaItem, est) -> list:
+    celula_item = [Paragraph(texto(linha.nome), est["celula_nome"])]
+    if linha.detalhe:
+        detalhe = "<br/>".join(texto(d) for d in linha.detalhe)
+        celula_item.append(Paragraph(detalhe, est["celula_detalhe"]))
+    quantidade = f"{linha.quantidade}{NBSP}{texto(linha.unidade)}"
     return [
-        Paragraph(str(numero), est["celula_detalhe"]),
+        Paragraph(str(linha.numero), est["celula_detalhe"]),
         celula_item,
         Paragraph(quantidade, est["celula_num"]),
-        Paragraph(_sem_quebra(c.formatar_moeda(item.valor_unitario)), est["celula_num"]),
-        Paragraph(_sem_quebra(c.formatar_moeda(item.subtotal)), est["celula_num_forte"]),
+        Paragraph(_sem_quebra(linha.valor_unitario), est["celula_num"]),
+        Paragraph(_sem_quebra(linha.subtotal), est["celula_num_forte"]),
     ]
 
 
-def _linha_categoria(grupo, est) -> list:
-    cor = grupo["categoria_cor"] or "#94A3B8"
+def _linha_categoria(grupo: co.GrupoItens, est) -> list:
     return [
         "",
         Paragraph(
-            f"<font color='{cor}'>●</font>{NBSP}{NBSP}{texto(grupo['categoria_nome'])}",
+            f"<font color='{grupo.cor}'>●</font>{NBSP}{NBSP}{texto(grupo.nome)}",
             est["categoria"],
         ),
         "",
         "",
-        Paragraph(c.formatar_moeda(grupo["subtotal"]), est["celula_num_forte"]),
+        Paragraph(grupo.subtotal, est["celula_num_forte"]),
     ]
 
 
-def _tabela_itens(orcamento, est):
-    mostrar_ajustes = orcamento.mostrar_ajustes_no_relatorio
+def _tabela_itens(proposta: co.ConteudoOrcamento, est):
     cabeca = [
         Paragraph("#", est["cabeca"]),
         Paragraph("ITEM", est["cabeca"]),
@@ -155,11 +145,8 @@ def _tabela_itens(orcamento, est):
         ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
         ("LINEBELOW", (0, 0), (-1, 0), 0.8, LINHA_FORTE),
     ]
-    grupos = orcamento.subtotais_por_categoria()
-    varias_categorias = len(grupos) > 1
-    numero = 0
-    for grupo in grupos:
-        if varias_categorias:
+    for grupo in proposta.grupos:
+        if proposta.com_cabecalho_de_categoria:
             idx = len(linhas)
             linhas.append(_linha_categoria(grupo, est))
             estilo += [
@@ -171,16 +158,15 @@ def _tabela_itens(orcamento, est):
                 ("RIGHTPADDING", (-1, idx), (-1, idx), 4),
                 ("NOSPLIT", (0, idx), (-1, idx + 1)),
             ]
-        for item in grupo["itens"]:
-            numero += 1
-            linhas.append(_linha_item(numero, item, mostrar_ajustes, est))
+        for item in grupo.itens:
+            linhas.append(_linha_item(item, est))
             estilo.append(("LINEBELOW", (0, len(linhas) - 1), (-1, len(linhas) - 1), 0.4, LINHA))
     tabela = Table(linhas, colWidths=_larguras(), repeatRows=1)
     tabela.setStyle(TableStyle(estilo))
     return tabela
 
 
-def _conta(orcamento, est):
+def _conta(proposta: co.ConteudoOrcamento, est):
     linhas = [
         [
             Paragraph(texto(linha.rotulo), est["conta_rotulo"]),
@@ -190,12 +176,12 @@ def _conta(orcamento, est):
                 est["conta_valor"],
             ),
         ]
-        for linha in c.linhas_da_conta(orcamento)
+        for linha in proposta.conta
     ]
     linhas.append(
         [
             Paragraph("Total", est["total_rotulo"]),
-            Paragraph(_sem_quebra(c.formatar_moeda(orcamento.total_final)), est["total_valor"]),
+            Paragraph(_sem_quebra(proposta.total), est["total_valor"]),
         ]
     )
     largura = 100 * mm
@@ -230,52 +216,38 @@ def gerar_pdf_orcamento(orcamento, configuracao, alerta_status: c.StatusRelatori
     registrar_fontes()
     est = estilos()
     buffer = BytesIO()
-    empresa = c.nome_empresa(configuracao)
-    doc = _documento(buffer, f"Orçamento {orcamento.numero}", empresa)
+    proposta = co.montar_orcamento(orcamento, configuracao, alerta_status)
+    doc = _documento(buffer, f"Orçamento {orcamento.numero}", proposta.empresa)
 
     story = [
-        cabecalho_empresa(configuracao, est, c.contato_empresa(configuracao)),
+        cabecalho_empresa(configuracao, est, proposta.contato),
         Spacer(1, 18),
-        Paragraph(f"PROPOSTA COMERCIAL · {texto(orcamento.numero)}", est["rotulo"]),
+        Paragraph(f"{proposta.rotulo.upper()} · {texto(proposta.numero)}", est["rotulo"]),
         Spacer(1, 4),
-        Paragraph(texto(orcamento.titulo), est["titulo"]),
+        Paragraph(texto(proposta.titulo), est["titulo"]),
     ]
-    if orcamento.status != "aprovado" and orcamento.status != "enviado":
-        story += [Spacer(1, 8), _selo_status(alerta_status, est)]
+    if proposta.selo:
+        story += [Spacer(1, 8), _selo_status(proposta.selo, est)]
     story.append(Spacer(1, 12))
 
-    campos = [
-        ("Cliente", orcamento.cliente_exibicao),
-        ("Emissão", c.formatar_data(orcamento.data_emissao)),
-        ("Validade", c.validade_texto(orcamento, configuracao) or "-"),
-        ("Total", c.formatar_moeda(orcamento.total_final)),
-    ]
-    evento = [
-        ("Evento", orcamento.evento_nome),
-        ("Data e local", c.linha_data_local(orcamento)),
-        ("Estande", orcamento.evento_estande),
-        ("Área", orcamento.evento_area),
-    ]
-    story.append(faixa_de_dados(campos, est))
-    dados_evento = [c.Campo(r, v) for r, v in evento if v]
-    if dados_evento:
-        story += [Spacer(1, 2), _lista_campos(dados_evento, est, largura_rotulo=32 * mm)]
+    story.append(faixa_de_dados([(f.rotulo, f.valor) for f in proposta.faixa], est))
+    if proposta.evento:
+        story += [Spacer(1, 2), _lista_campos(proposta.evento, est, largura_rotulo=32 * mm)]
 
-    if orcamento.mostrar_descricao_inicial_no_relatorio and orcamento.descricao_inicial:
+    if proposta.apresentacao:
         story += [
             _secao("Apresentação", est),
-            Paragraph(texto(orcamento.descricao_inicial), est["corpo"]),
+            Paragraph(texto(proposta.apresentacao), est["corpo"]),
         ]
 
-    story += [_secao("Itens", est), _tabela_itens(orcamento, est), Spacer(1, 14)]
-    story.append(KeepTogether([_conta(orcamento, est)]))
-    story += _blocos_texto(c.secoes_finais_orcamento(orcamento), est)
+    story += [_secao("Itens", est), _tabela_itens(proposta, est), Spacer(1, 14)]
+    story.append(KeepTogether([_conta(proposta, est)]))
+    story += _blocos_texto(proposta.secoes, est)
 
-    rodape = c.rodape_institucional(orcamento, configuracao)
-    if rodape:
-        story += [Spacer(1, 18), Paragraph(texto(rodape), est["pequeno"])]
+    if proposta.rodape:
+        story += [Spacer(1, 18), Paragraph(texto(proposta.rodape), est["pequeno"])]
 
-    desenhar = desenhar_rodape(f"Orçamento {orcamento.numero}", empresa)
+    desenhar = desenhar_rodape(f"Orçamento {orcamento.numero}", proposta.empresa)
     doc.build(story, onFirstPage=desenhar, onLaterPages=desenhar)
     return buffer.getvalue()
 
@@ -356,16 +328,17 @@ def gerar_pdf_memorial_descritivo(orcamento, configuracao) -> bytes:
     registrar_fontes()
     est = estilos()
     buffer = BytesIO()
-    empresa = c.nome_empresa(configuracao)
+    folha = co.montar_folha_memorial(orcamento, configuracao)
+    empresa = folha.empresa
     doc = _documento(buffer, f"Memorial Descritivo {orcamento.numero}", empresa)
-    memorial = c.montar_memorial(orcamento, configuracao)
+    memorial = folha.memorial
 
     story = [
-        cabecalho_empresa(configuracao, est, c.contato_empresa(configuracao)),
+        cabecalho_empresa(configuracao, est, folha.contato),
         Spacer(1, 18),
-        Paragraph(f"MEMORIAL DESCRITIVO · {texto(orcamento.numero)}", est["rotulo"]),
+        Paragraph(f"{folha.rotulo.upper()} · {texto(folha.numero)}", est["rotulo"]),
         Spacer(1, 4),
-        Paragraph(texto(orcamento.evento_nome or orcamento.titulo), est["titulo"]),
+        Paragraph(texto(folha.titulo), est["titulo"]),
         Spacer(1, 4),
         Paragraph(texto(memorial.local_data), est["subtitulo"]),
         Spacer(1, 12),

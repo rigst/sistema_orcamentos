@@ -1,136 +1,79 @@
-{% load br_format querystring catalogo_icones %}
+{% load br_format catalogo_icones orcamento_ui ui %}{% comment %}
+  Itens do orçamento. Quem pode editar muda quantidade e valor na própria
+  linha (orcamento-linhas.js) e tem o menu da linha; subir e descer só valem
+  na ordem manual. Quem só visualiza vê os números, sem campo.
+{% endcomment %}{% with editavel=user.pode_gerenciar_orcamentos %}{% if editavel and not modo_somente_leitura %}
 {% if itens %}
-    <div class="ds-table-wrap">
-        <table class="ds-table">
-            <thead>
-                <tr>
-                    <th class="ordem-col"><span class="visually-hidden">Ordem</span>#</th>
-                    <th class="icone-col"><span class="visually-hidden">Categoria</span></th>
-                    <th>Item</th>
-                    <th>Base</th>
-                    <th>Ajustes</th>
-                    <th>Subtotal</th>
-                    {% if user.pode_gerenciar_orcamentos and not modo_somente_leitura %}
-                        <th class="actions-col">Ações</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in itens %}
-                    <tr class="item-row-summary"{% if user.pode_gerenciar_orcamentos and not modo_somente_leitura %} data-linha-rapida="{% url 'orcamentos:item_edicao_rapida' orcamento.pk item.pk %}" data-desc-valor="{{ item.desconto_valor|stringformat:'s' }}" data-desc-pct="{{ item.desconto_percentual|stringformat:'s' }}" data-acr-valor="{{ item.acrescimo_valor|stringformat:'s' }}" data-acr-pct="{{ item.acrescimo_percentual|stringformat:'s' }}"{% endif %}>
-                        <td class="ordem-col" data-label="Ordem">
-                            {% if user.pode_gerenciar_orcamentos and not modo_somente_leitura %}
-                                <div class="ordem-controle">
-                                    <form method="post" action="{% url 'orcamentos:item_mover' orcamento.pk item.pk 'cima' %}" data-async-item-action="1">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="item_q" value="{{ item_q }}">
-                                        <input type="hidden" name="item_categoria" value="{{ item_categoria }}">
-                                        <input type="hidden" name="item_sort" value="{{ item_sort }}">
-                                        <button class="ordem-seta" type="submit" title="Subir item" aria-label="Subir {{ item.nome }}"{% if forloop.first %} disabled{% endif %}>
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
-                                        </button>
-                                    </form>
-                                    <span class="ordem-numero">{{ item.ordem }}</span>
-                                    <form method="post" action="{% url 'orcamentos:item_mover' orcamento.pk item.pk 'baixo' %}" data-async-item-action="1">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="item_q" value="{{ item_q }}">
-                                        <input type="hidden" name="item_categoria" value="{{ item_categoria }}">
-                                        <input type="hidden" name="item_sort" value="{{ item_sort }}">
-                                        <button class="ordem-seta" type="submit" title="Descer item" aria-label="Descer {{ item.nome }}"{% if forloop.last %} disabled{% endif %}>
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            {% else %}
-                                <span class="ordem-numero">{{ item.ordem }}</span>
-                            {% endif %}
-                        </td>
-                        {% with categoria=item.item_catalogo.categoria %}
-                        <td class="icone-col col-marca">
-                            {% if categoria %}
-                                <span class="item-icone" style="--category-color: {{ categoria.cor }};">{% icone_categoria categoria %}</span>
-                            {% elif item.item_catalogo %}
-                                <span class="item-icone item-icone--sem">{% icone_por_chave "caixa" "Sem categoria" %}</span>
-                            {% else %}
-                                <span class="item-icone item-icone--sem">{% icone_categoria None %}</span>
-                            {% endif %}
-                        </td>
-                        {% endwith %}
-                        <td class="item-col col-principal">
-                            <strong>{{ item.nome }}</strong>
-                            {% if item.codigo_item %}<small class="table-subline">{{ item.codigo_item }}</small>{% endif %}
-                            {% if item.descricao %}
-                                <small class="table-subline">{{ item.descricao }}</small>
-                            {% endif %}
-                            {% if not item.item_catalogo %}
-                                <small class="table-subline">
-                                    <span class="ds-badge ds-badge--neutral item-nao-registrado" title="Este item ainda não está no catálogo da empresa">Não registrado</span>
-                                </small>
-                            {% endif %}
-                            {% if item.diverge_catalogo %}
-                                <small class="table-subline table-subline-warning">Personalizado em relação ao catálogo</small>
-                            {% endif %}
-                        </td>
-                        {% if user.pode_gerenciar_orcamentos and not modo_somente_leitura %}
-                            <td class="money linha-rapida" data-label="Qtd. × valor">
-                                <div class="linha-rapida-campos">
-                                    <label class="visually-hidden" for="qtd-{{ item.pk }}">Quantidade de {{ item.nome }}</label>
-                                    <input id="qtd-{{ item.pk }}" class="ds-input linha-rapida-qtd" name="quantidade" value="{{ item.quantidade|decimal_br }}" inputmode="decimal" autocomplete="off" data-campo-rapido="quantidade">
-                                    <span class="linha-rapida-unidade" aria-hidden="true">{{ item.unidade_medida }} ×</span>
-                                    <label class="visually-hidden" for="valor-{{ item.pk }}">Valor unitário de {{ item.nome }}</label>
-                                    <input id="valor-{{ item.pk }}" class="ds-input linha-rapida-valor" name="valor_unitario" value="{{ item.valor_unitario|decimal_br }}" inputmode="decimal" autocomplete="off" data-campo-rapido="valor_unitario">
-                                </div>
-                                <small class="table-subline linha-rapida-status" data-linha-status aria-live="polite"></small>
-                            </td>
-                        {% else %}
-                            <td class="money" data-label="Qtd. × valor">{{ item.quantidade|decimal_br }} x {{ item.valor_unitario|brl }}</td>
-                        {% endif %}
-                        <td class="ajustes-col{% if item.desconto_valor == 0 and item.desconto_percentual == 0 and item.acrescimo_valor == 0 and item.acrescimo_percentual == 0 %} celula-vazia{% endif %}" data-label="Ajustes">
-                            <div class="adjustment-badges">
-                                {% if item.desconto_valor > 0 or item.desconto_percentual > 0 %}
-                                    <span class="ds-badge ds-badge--success">Desconto</span>
+    <table class="lista">
+        <thead class="d">
+            <tr>
+                <th class="c-ic"><span class="vh">Categoria</span></th>
+                <th>Item</th>
+                <th class="c-q n">Quantidade</th>
+                <th class="c-u n">Unitário</th>
+                <th class="c-s n">Subtotal</th>
+                <th class="acoes"><span class="vh">Ações</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in itens %}
+                <tr data-linha-rapida="{% url 'orcamentos:item_edicao_rapida' orcamento.pk item.pk %}" data-desc-valor="{{ item.desconto_valor|stringformat:'s' }}" data-desc-pct="{{ item.desconto_percentual|stringformat:'s' }}" data-acr-valor="{{ item.acrescimo_valor|stringformat:'s' }}" data-acr-pct="{{ item.acrescimo_percentual|stringformat:'s' }}">
+                    {% include "orcamentos/partials/item_nome.html" %}
+                    <td class="c-q"><label class="in u v" for="qtd-{{ item.pk }}"><span class="vh">Quantidade de {{ item.nome }}</span><input id="qtd-{{ item.pk }}" name="quantidade" value="{{ item.quantidade|decimal_br }}" inputmode="decimal" autocomplete="off" data-campo-rapido="quantidade"><i aria-hidden="true">{{ item|unidade_curta }}</i></label></td>
+                    <td class="c-u"><label class="in v" for="valor-{{ item.pk }}"><span class="vh">Valor unitário de {{ item.nome }}</span><input id="valor-{{ item.pk }}" name="valor_unitario" value="{{ item.valor_unitario|decimal_br }}" inputmode="decimal" autocomplete="off" data-campo-rapido="valor_unitario"></label></td>
+                    <td class="c-s v n"><span data-linha-subtotal>{{ item.subtotal|brl }}</span><span class="st" data-linha-status aria-live="polite"></span></td>
+                    <td class="acoes">
+                        <div class="tem" data-menu>
+                            <button type="button" class="k" data-menu-botao aria-expanded="false" aria-controls="item-acoes-{{ item.pk }}">{% icone "acoes" %}<span class="vh">Ações de {{ item.nome }}</span></button>
+                            <div class="menu" id="item-acoes-{{ item.pk }}" data-menu-lista hidden>
+                                <button type="button" data-open-item-modal="1" data-modal-url="{% url 'orcamentos:item_editar' orcamento.pk item.pk %}">Editar item</button>
+                                {% include "orcamentos/partials/item_acao.html" with url_nome="orcamentos:item_duplicar" rotulo="Duplicar" %}
+                                {% if item_sort == "" or item_sort == "ordem" %}
+                                    {% if not forloop.first %}{% include "orcamentos/partials/item_acao.html" with url_nome="orcamentos:item_mover" direcao="cima" rotulo="Subir" separar=True %}{% endif %}
+                                    {% if not forloop.last %}{% include "orcamentos/partials/item_acao.html" with url_nome="orcamentos:item_mover" direcao="baixo" rotulo="Descer" separar=forloop.first %}{% endif %}
                                 {% endif %}
-                                {% if item.acrescimo_valor > 0 or item.acrescimo_percentual > 0 %}
-                                    <span class="ds-badge ds-badge--danger">Acréscimo</span>
-                                {% endif %}
-                                {% if item.desconto_valor == 0 and item.desconto_percentual == 0 and item.acrescimo_valor == 0 and item.acrescimo_percentual == 0 %}
-                                    <span class="ajuste-vazio" aria-label="Sem desconto ou acréscimo">—</span>
-                                {% endif %}
+                                <a class="sep x" href="{% url 'orcamentos:item_excluir' orcamento.pk item.pk %}?{{ request.GET.urlencode }}">Excluir</a>
                             </div>
-                        </td>
-                        <td class="money col-destaque" data-linha-subtotal data-label="Subtotal">{{ item.subtotal|brl }}</td>
-                        {% if user.pode_gerenciar_orcamentos and not modo_somente_leitura %}
-                            <td class="actions-col">
-                                <div class="actions-stack">
-                                    <a class="ds-icon-btn" href="{% url 'orcamentos:item_editar' orcamento.pk item.pk %}" data-open-item-modal="1" title="Editar item" aria-label="Editar item">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 9.2-9.2a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 15.5 4 20Z"/><path d="M13.5 7.5l3 3"/></svg>
-                                        <span class="visually-hidden">Editar item</span>
-                                    </a>
-                                    <form method="post" action="{% url 'orcamentos:item_duplicar' orcamento.pk item.pk %}" data-async-item-action="1">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="item_q" value="{{ item_q }}">
-                                        <input type="hidden" name="item_categoria" value="{{ item_categoria }}">
-                                        <input type="hidden" name="item_sort" value="{{ item_sort }}">
-                                        <button class="ds-icon-btn" type="submit" title="Duplicar item" aria-label="Duplicar item">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="10" height="10" rx="2"/><path d="M6 14H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1"/></svg>
-                                            <span class="visually-hidden">Duplicar item</span>
-                                        </button>
-                                    </form>
-                                    <a class="ds-icon-btn" href="{% url 'orcamentos:item_excluir' orcamento.pk item.pk %}{% querystring %}" title="Excluir item" aria-label="Excluir item">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M7.5 7.5v10A2 2 0 0 0 9.5 19.5h5A2 2 0 0 0 16.5 17.5v-10"/><path d="M10 11v4M14 11v4"/></svg>
-                                        <span class="visually-hidden">Excluir item</span>
-                                    </a>
-                                </div>
-                            </td>
-                        {% endif %}
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 {% else %}
-    <div class="ds-empty">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-        Este orçamento ainda não possui itens.
+    <div class="nada">
+        <h3>Nenhum item ainda</h3>
+        <p>Adicione do catálogo{% if memorial_ia_disponivel %} ou deixe a IA montar a lista a partir do memorial{% endif %}.</p>
+        <div class="ac">
+            {% if memorial_ia_disponivel %}<a class="b2" href="{% url 'memoriais:importar' orcamento.pk %}">Importar memorial</a>{% endif %}
+            <button class="b" type="button" data-open-item-modal="1" data-modal-url="{% url 'orcamentos:item_criar' orcamento.pk %}">{% icone "mais" %}Adicionar item</button>
+        </div>
     </div>
 {% endif %}
+{% else %}
+{% if itens %}
+    <table class="lista">
+        <thead class="d">
+            <tr>
+                <th class="c-ic"><span class="vh">Categoria</span></th>
+                <th>Item</th>
+                <th class="c-q n">Quantidade</th>
+                <th class="c-u n d">Unitário</th>
+                <th class="c-s n">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in itens %}
+                <tr class="ro">
+                    {% include "orcamentos/partials/item_nome.html" %}
+                    <td class="c-q v n">{{ item.quantidade|decimal_br }} {{ item|unidade_curta }}</td>
+                    <td class="c-u v n d">{{ item.valor_unitario|brl }}</td>
+                    <td class="c-s v n">{{ item.subtotal|brl }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="nada"><h3>Nenhum item ainda</h3><p>Este orçamento ainda não tem itens.</p></div>
+{% endif %}
+{% endif %}{% endwith %}

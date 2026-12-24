@@ -1,0 +1,8 @@
+{% comment %}Ação do menu da linha do item, enviada sem recarregar (data-async-item-action). Mantém a busca, a categoria e a ordem da tabela.{% endcomment %}
+<form method="post" action="{% if direcao %}{% url url_nome orcamento.pk item.pk direcao %}{% else %}{% url url_nome orcamento.pk item.pk %}{% endif %}" data-async-item-action="1"{% if separar %} class="sep"{% endif %}>
+    {% csrf_token %}
+    <input type="hidden" name="item_q" value="{{ item_q }}">
+    <input type="hidden" name="item_categoria" value="{{ item_categoria }}">
+    <input type="hidden" name="item_sort" value="{{ item_sort }}">
+    <button type="submit">{{ rotulo }}</button>
+</form>

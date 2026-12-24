@@ -1,60 +1,54 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static ui %}
 
 {% block title %}Importação do memorial{% endblock %}
-
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/memoriais.css' %}">{% endblock %}
+{% block body_class %}{% if importacao.status == "erro" %}conf{% else %}mem{% endif %}{% endblock %}
 
 {% block content %}
-<section>
-    <div class="section-heading page-head">
-        <div>
-            <a class="page-back" href="{% url 'orcamentos:editar' orcamento.pk %}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h10"/></svg>
-                Voltar para o orçamento
-            </a>
-            <h2 class="ds-h2">Importação do memorial</h2>
-            <p>{{ importacao.arquivo_nome }} · orçamento {{ orcamento.numero }}</p>
+{% comment %}
+  Leitura do memorial: lendo (29), pronto (30) e erro (31). Enquanto lê, a
+  página consulta a situação de tempos em tempos (memorial-status.js) e se
+  recarrega quando termina. As linhas da folha se escrevem em 4,8 s; com
+  movimento reduzido, ficam paradas.
+{% endcomment %}
+{% if importacao.em_andamento %}
+    <div class="cena lendo">
+        <div class="tx">
+            <a class="bk" href="{% url 'orcamentos:editar' orcamento.pk %}">{% icone "voltar" %}Voltar para o orçamento</a>
+            <h1>Lendo o memorial</h1>
+            {% if importacao.arquivo_nome %}<p class="s">{{ importacao.arquivo_nome }}</p>{% endif %}
+            <div id="memorial-status" aria-live="polite" data-poll-url="{% url 'memoriais:status' orcamento.pk importacao.pk %}">{% include "memoriais/partials/status.html" %}</div>
+        </div>
+        <div class="bl" aria-hidden="true">{% if user.nome_empresa %}<b>{{ user.nome_empresa }}</b>{% endif %}<div class="linhas">{% for _ in "0123456789" %}<hr>{% endfor %}</div></div>
+    </div>
+{% elif importacao.status == "erro" %}
+    <div class="cena">
+        <a class="bk" href="{% url 'orcamentos:editar' orcamento.pk %}">{% icone "voltar" %}Voltar para o orçamento</a>
+        <div class="jan" role="alert">
+            <h1>Não deu para montar o orçamento</h1>
+            <p>{{ importacao.erro|default:"A leitura foi interrompida antes de terminar. Tente de novo." }}</p>
+            <p class="t2">Nenhum item foi adicionado.</p>
+            <div class="pe">
+                <a class="b2" href="{% url 'orcamentos:editar' orcamento.pk %}">Voltar ao orçamento</a>
+                <a class="b" href="{% url 'memoriais:importar' orcamento.pk %}">Tentar de novo</a>
+            </div>
         </div>
     </div>
-
-    <div id="memorial-status"
-         {% if importacao.em_andamento %}data-poll-url="{% url 'memoriais:status' orcamento.pk importacao.pk %}"{% endif %}
-         aria-live="polite">
-        {% include "memoriais/partials/status.html" %}
+{% else %}
+    {% with n=importacao.itens_criados %}
+    <div class="cena">
+        <div class="w cab volta">
+            <div>
+                <a class="bk" href="{% url 'orcamentos:editar' orcamento.pk %}">{% icone "voltar" %}Voltar para o orçamento</a>
+                <h1>{{ n }} ite{{ n|pluralize:"m,ns" }} {{ n|pluralize:"entrou,entraram" }} no orçamento</h1>
+                <p class="s">{% if importacao.arquivo_nome %}{{ importacao.arquivo_nome }}. {% endif %}Revise quantidades e valores antes de enviar.</p>
+            </div>
+            <div class="ac"><a class="b" href="{% url 'memoriais:status' orcamento.pk importacao.pk %}?seguir=1">Revisar o orçamento</a></div>
+        </div>
     </div>
-</section>
-
-<script nonce="{{ request.csp_nonce }}">
-(() => {
-  // "+ Nova categoria…" mostra o campo de nome; categoria existente esconde.
-  document.addEventListener("change", (evento) => {
-    const select = evento.target.closest("[data-categoria-select]");
-    if (!select) return;
-    const campo = select.parentElement.querySelector("[data-categoria-nova]");
-    if (!campo) return;
-    campo.hidden = select.value !== "nova";
-    if (!campo.hidden) campo.focus();
-  });
-})();
-(() => {
-  const regiao = document.getElementById("memorial-status");
-  const url = regiao && regiao.dataset.pollUrl;
-  if (!url) return;
-  const consultar = async () => {
-    try {
-      const resposta = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
-      if (!resposta.ok) throw new Error(String(resposta.status));
-      const html = await resposta.text();
-      regiao.innerHTML = html;
-      if (regiao.querySelector("[data-memorial-andamento]")) {
-        setTimeout(consultar, 4000);
-      }
-    } catch (erro) {
-      setTimeout(consultar, 10000);
-    }
-  };
-  setTimeout(consultar, 4000);
-})();
-</script>
+    {% endwith %}
+    {% include "memoriais/partials/resultado.html" %}
+{% endif %}
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/memorial-status.js' %}"></script>{% endblock %}

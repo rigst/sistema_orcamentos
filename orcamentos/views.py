@@ -27,8 +27,9 @@ from .forms import (
     OrcamentoForm,
     OrcamentoRapidoForm,
 )
+from .inicio import contexto_inicio
 from .models import NAO_REGISTRADO, ItemOrcamento, Orcamento
-from .saudacao import frase_do_momento, saudacao
+from .saudacao import saudacao
 from .versoes import estado_historico, garantir_versao_base, registrar_versao
 
 STATUS_PERMITIDOS = {
@@ -287,34 +288,17 @@ def orcamento_lista(request):
         orcamento.transicoes = transicoes_permitidas(request.user, orcamento)
 
     filtrando = bool(busca or status or ativo == "inativos") or page_obj.number > 1
-    recentes = []
-    if not filtrando:
-        recentes = list(
-            queryset_da_empresa(Orcamento.objects.select_related("cliente"), request.user)
-            .filter(ativo=True)
-            .exclude(status__in=["rejeitado", "cancelado"])
-            .order_by("-atualizado_em")[:4]
-        )
-
-    ativos = queryset_da_empresa(Orcamento.objects.filter(ativo=True), request.user)
-    resumo_inicio = ativos.aggregate(
-        total=models.Count("id"),
-        rascunhos=models.Count("id", filter=models.Q(status="rascunho")),
-        enviados=models.Count("id", filter=models.Q(status="enviado")),
-    )
-
     context = {
         "orcamentos": page_obj,
         "page_obj": page_obj,
-        "recentes": recentes,
-        "resumo_inicio": resumo_inicio,
+        "filtrando": filtrando,
         "saudacao": saudacao(),
-        "frase": frase_do_momento(),
         "busca": busca,
         "status": status,
         "ativo": ativo,
         "sort": ordenar,
         "status_choices": Orcamento.STATUS_CHOICES,
+        **contexto_inicio(request.user, filtrando=filtrando),
     }
     return render(request, "orcamentos/lista.html", context)
 
@@ -380,14 +364,8 @@ def orcamento_criar(request):
 
     return render(
         request,
-        "orcamentos/form.html",
-        {
-            "form": form,
-            "titulo": "Novo orçamento",
-            "campos_evento": CAMPOS_EVENTO,
-            "campos_contrato": CAMPOS_CONTRATO,
-            "campos_ajuste": CAMPOS_AJUSTE_GLOBAL,
-        },
+        "orcamentos/novo_completo.html",
+        {"form": form, "campos_evento": CAMPOS_EVENTO, "campos_contrato": CAMPOS_CONTRATO},
     )
 
 

@@ -332,26 +332,41 @@ class TelaDeEdicaoTests(BaseFluxoTests):
         nomes = [g["categoria_nome"] for g in self.orcamento.subtotais_por_categoria()]
         self.assertEqual(nomes, ["Estrutura", "Sem categoria"])
 
-    def test_fechamento_mostra_ajustes_mesmo_zerados(self):
-        conteudo = self._tela()
-        self.assertIn("Subtotal dos itens", conteudo)
-        # Zerados aparecem (apagados), para mostrar que dá para usar.
-        self.assertIn("Desconto em valor", conteudo)
-        self.assertIn("Acréscimo de 0", conteudo)
-        self.assertIn("fechamento-linha--zero", conteudo)
+    def test_fechamento_so_mostra_ajuste_que_nao_e_zero(self):
+        # Kit de redesenho: a linha de desconto ou acréscimo aparece só quando
+        # o valor não é zero (antes apareciam zeradas e apagadas).
+        def conta():
+            return self._tela().split('class="conta"')[1].split("</div>")[0]
+
+        self.assertIn("Subtotal dos itens", conta())
+        self.assertNotIn("Desconto", conta())
+        self.assertNotIn("Acréscimo", conta())
 
         Orcamento.objects.filter(pk=self.orcamento.pk).update(desconto_global_percentual=10)
         self.orcamento.refresh_from_db()
         self.orcamento.recalcular_totais()
-        conteudo = self._tela()
-        self.assertIn("Desconto de 10", conteudo)
-        self.assertIn("40,00", conteudo)
+        self.assertIn("Desconto de 10%", conta())
+        self.assertIn("40,00", conta())
+        self.assertNotIn("Acréscimo", conta())
 
-    def test_setas_de_ordem_ficam_na_primeira_coluna_e_somem_nas_pontas(self):
+    def test_subir_e_descer_ficam_no_menu_e_somem_nas_pontas(self):
+        # Foram para o menu da linha: o primeiro não sobe, o último não desce.
         conteudo = self._tela()
-        self.assertEqual(conteudo.count('class="ordem-seta"'), 4)
-        self.assertEqual(conteudo.count('title="Subir item" aria-label="Subir Piso" disabled'), 1)
-        self.assertIn('aria-label="Descer Painel especial" disabled', conteudo)
+        self.assertEqual(conteudo.count('<button type="submit">Subir</button>'), 1)
+        self.assertEqual(conteudo.count('<button type="submit">Descer</button>'), 1)
+        corpo = conteudo.split("<tbody>")[1]
+        primeira, segunda = corpo.split("</tr>")[:2]
+        self.assertIn("Descer", primeira)
+        self.assertNotIn("Subir", primeira)
+        self.assertIn("Subir", segunda)
+        self.assertNotIn("Descer", segunda)
+
+    def test_subir_e_descer_so_na_ordem_manual(self):
+        conteudo = self.client.get(
+            reverse("orcamentos:editar", args=[self.orcamento.pk]), {"item_sort": "nome"}
+        ).content.decode()
+        self.assertNotIn(">Subir</button>", conteudo)
+        self.assertNotIn(">Descer</button>", conteudo)
 
     def test_sem_barra_flutuante_nem_titulos_repetidos_nas_abas(self):
         conteudo = self._tela()
@@ -369,6 +384,6 @@ class TelaDeEdicaoTests(BaseFluxoTests):
 
     def test_menu_tem_orcamentos_uma_vez_so(self):
         conteudo = self.client.get(reverse("orcamentos:lista")).content.decode()
-        menu = conteudo.split("<header")[1].split("</header>")[0]
+        menu = conteudo.split("<nav")[1].split("</nav>")[0]
         self.assertEqual(menu.count("Orçamentos"), 1)
         self.assertIn("favicon.svg", conteudo)
