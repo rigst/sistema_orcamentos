@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static ui orcamento_ui %}
+
+{% block title %}Novo orçamento{% endblock %}
+
+{% block content %}
+{% comment %}
+  Formulário completo (tela 23): as quatro partes do editor numa página só,
+  em seções. O que foi digitado fica num rascunho local até criar.
+{% endcomment %}
+<div class="cena">
+    <div class="w cab volta">
+        <div>
+            <a class="bk" href="{% url 'orcamentos:lista' %}">{% icone "voltar" %}Voltar ao início</a>
+            <h1>Novo orçamento</h1>
+            <p class="s">Preencha o que já souber. Nada é obrigatório e tudo pode ser editado depois.</p>
+        </div>
+    </div>
+</div>
+<form method="post" id="orcamento-main-form" class="w form" novalidate data-unsaved-warning="1" data-draft-key="orcamento:novo:principal" data-draft-status-target="#orcamento-draft-status" data-clear-draft-on-submit="1">
+    {% csrf_token %}
+    {{ form.concorrencia_atualizado_em }}
+    {% if form.non_field_errors %}
+        <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>
+    {% endif %}
+    <section class="sec" id="painel-principal">
+        <div><h2>Principal</h2></div>
+        <div class="g2">
+            {% include "partials/campo.html" with campo=form.titulo largo=True %}
+            {% include "partials/campo.html" with campo=form.cliente largo=True %}
+        </div>
+    </section>
+    <section class="sec" id="painel-evento">
+        <div><h2>Evento ou projeto</h2></div>
+        <div class="g2">
+            {% for campo in form %}{% if campo.name in campos_evento %}{% include "partials/campo.html" with largo=campo|campo_largo %}{% endif %}{% endfor %}
+            {% include "partials/campo.html" with campo=form.descricao_inicial largo=True %}
+        </div>
+    </section>
+    <section class="sec" id="painel-comercial">
+        <div><h2>Condições comerciais</h2></div>
+        <div class="g2">
+            {% include "partials/campo.html" with campo=form.data_emissao %}
+            {% include "partials/campo.html" with campo=form.validade_em %}
+            {% include "partials/campo.html" with campo=form.condicoes_pagamento largo=True %}
+            {% include "partials/campo.html" with campo=form.servicos_taxas_inclusos largo=True %}
+            {% include "partials/campo.html" with campo=form.valor_locacao %}
+            {% include "partials/campo.html" with campo=form.valor_servico %}
+            {% include "partials/campo.html" with campo=form.observacoes_gerais largo=True %}
+        </div>
+    </section>
+    <section class="sec" id="painel-contrato">
+        <div><h2>Dados contratuais</h2><p>Preenchidos quando tu escolhe o cliente.</p></div>
+        <div class="g2">
+            {% for campo in form %}{% if campo.name in campos_contrato %}{% include "partials/campo.html" with largo=campo|campo_largo %}{% endif %}{% endfor %}
+        </div>
+    </section>
+    <div class="pe">
+        <span class="t2" id="orcamento-draft-status" role="status"></span>
+        <button class="b" type="submit">Criar orçamento</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/orcamento-titulo.js' %}"></script>{% endblock %}
