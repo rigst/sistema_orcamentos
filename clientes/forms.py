@@ -35,6 +35,14 @@ class ClienteForm(OptimisticLockModelFormMixin, forms.ModelForm):
             "observacoes",
             "ativo",
         ]
+        # O verbose_name do modelo é sem acento; mudar lá geraria migração.
+        labels = {
+            "email": "E-mail",
+            "contato_responsavel": "Contato responsável",
+            "cep": "CEP",
+            "numero": "Número",
+            "observacoes": "Observações",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

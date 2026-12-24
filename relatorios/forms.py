@@ -50,6 +50,16 @@ class ConfiguracaoEmpresaForm(OptimisticLockModelFormMixin, forms.ModelForm):
             "logo",
             "ativo",
         ]
+        # O verbose_name do modelo é sem acento; mudar lá geraria migração.
+        labels = {
+            "email": "E-mail",
+            "cep": "CEP",
+            "numero": "Número",
+            "dados_bancarios": "Dados bancários",
+            "condicoes_pagamento_padrao": "Condições de pagamento padrão",
+            "servicos_taxas_inclusos_padrao": "Serviços e taxas inclusos (padrão)",
+            "texto_institucional_memorial": "Texto institucional do memorial",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -67,8 +77,6 @@ class ConfiguracaoEmpresaForm(OptimisticLockModelFormMixin, forms.ModelForm):
         self.fields["texto_institucional_memorial"].widget.attrs["rows"] = 4
         for nome in ("condicoes_pagamento_padrao", "servicos_taxas_inclusos_padrao"):
             self.fields[nome].widget.attrs["rows"] = 3
-        self.fields["condicoes_pagamento_padrao"].label = "Condições de pagamento padrão"
-        self.fields["servicos_taxas_inclusos_padrao"].label = "Serviços e taxas inclusos (padrão)"
 
     def clean_nome_empresa(self):
         valor = (self.cleaned_data.get("nome_empresa") or "").strip()
