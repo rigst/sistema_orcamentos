@@ -185,7 +185,9 @@ class TelasPorPerfilTests(TestCase):
             reverse("catalogo:item_visualizar", args=[self.item_catalogo.pk]): (
                 "pode_visualizar_catalogo"
             ),
-            reverse("catalogo:item_editar", args=[self.item_catalogo.pk]): "pode_gerenciar_catalogo",
+            reverse(
+                "catalogo:item_editar", args=[self.item_catalogo.pk]
+            ): "pode_gerenciar_catalogo",
             reverse("catalogo:categoria_criar"): "pode_gerenciar_catalogo",
             reverse("catalogo:categoria_editar", args=[self.categoria.pk]): (
                 "pode_gerenciar_catalogo"
@@ -199,9 +201,7 @@ class TelasPorPerfilTests(TestCase):
             reverse("legal:meus_aceites"): None,
         }
 
-    @override_settings(
-        MIDDLEWARE=[m for m in settings.MIDDLEWARE if not m.startswith("legal.")]
-    )
+    @override_settings(MIDDLEWARE=[m for m in settings.MIDDLEWARE if not m.startswith("legal.")])
     def test_cada_tela_responde_conforme_o_perfil(self):
         for perfil, usuario in self.usuarios.items():
             self.client.force_login(usuario)
@@ -210,9 +210,7 @@ class TelasPorPerfilTests(TestCase):
                 with self.subTest(perfil=perfil, url=url):
                     self.assertEqual(self.client.get(url).status_code, esperado)
 
-    @override_settings(
-        MIDDLEWARE=[m for m in settings.MIDDLEWARE if not m.startswith("legal.")]
-    )
+    @override_settings(MIDDLEWARE=[m for m in settings.MIDDLEWARE if not m.startswith("legal.")])
     def test_quem_so_visualiza_nao_recebe_acao_de_criar_editar_ou_status(self):
         self.client.force_login(self.usuarios["visualizador"])
         o = self.orcamento.pk

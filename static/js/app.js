@@ -38,7 +38,7 @@
         }
       }
       localStorage.setItem(CHAVE_CONTEXTO, atual);
-    } catch (erro) {
+    } catch {
       // sem localStorage o app segue funcionando
     }
   };
@@ -217,7 +217,7 @@
       try {
         localStorage.setItem(chave, JSON.stringify(capturarCampos(form)));
         avisar("Rascunho salvo neste navegador.");
-      } catch (erro) {
+      } catch {
         // sem localStorage não há rascunho, e o formulário segue normal
       }
     };
@@ -228,7 +228,7 @@
         avisar("Rascunho restaurado automaticamente.");
         form.dispatchEvent(new Event("change", { bubbles: true }));
       }
-    } catch (erro) {
+    } catch {
       localStorage.removeItem(chave);
     }
     const agendar = () => {
@@ -388,7 +388,7 @@
         const resposta = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
         if (!resposta.ok) throw new Error(String(resposta.status));
         mostrar(await resposta.text(), url);
-      } catch (erro) {
+      } catch {
         window.location.href = url;
       }
     };
@@ -427,7 +427,7 @@
           return;
         }
         mostrar(await resposta.text(), url);
-      } catch (erro) {
+      } catch {
         window.location.reload();
       }
     });

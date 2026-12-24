@@ -14,6 +14,7 @@ from core.tenancy import (
 )
 from orcamentos.models import Orcamento
 
+from . import folha
 from .exporters import (
     gerar_docx_memorial_descritivo,
     gerar_excel_orcamento,
@@ -21,7 +22,6 @@ from .exporters import (
     gerar_pdf_orcamento,
     obter_alerta_status,
 )
-from . import folha
 from .formatos import DOCX, XLSX
 from .forms import ConfiguracaoEmpresaForm
 from .models import ConfiguracaoEmpresa

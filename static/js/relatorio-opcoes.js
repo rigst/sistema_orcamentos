@@ -93,7 +93,7 @@
         mostrar("Opções salvas.");
         botao.hidden = true;
       }
-    } catch (erro) {
+    } catch {
       if (!pendente) {
         mostrar("Não foi possível salvar as opções. Tente de novo.", true);
         botao.hidden = false;

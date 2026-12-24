@@ -33,9 +33,7 @@ def test_login_renderiza_no_navegador(live_server, page):
     # usuário. Conferir a cor computada é o que separa "o HTML chegou" de "a
     # página chegou": um {% static %} quebrado passa em qualquer teste do test
     # client, porque lá o CSS nunca é buscado.
-    fundo = page.locator(".mi form button.b").evaluate(
-        "el => getComputedStyle(el).backgroundColor"
-    )
+    fundo = page.locator(".mi form button.b").evaluate("el => getComputedStyle(el).backgroundColor")
     assert fundo not in ("rgba(0, 0, 0, 0)", "transparent"), (
         f"o botão saiu sem estilo ({fundo}) — estáticos não carregaram"
     )

@@ -27,8 +27,8 @@ from .forms import (
     OrcamentoForm,
     OrcamentoRapidoForm,
 )
-from .models import NAO_REGISTRADO, ItemOrcamento, Orcamento
 from .inicio import contexto_inicio
+from .models import NAO_REGISTRADO, ItemOrcamento, Orcamento
 from .saudacao import saudacao
 from .versoes import estado_historico, garantir_versao_base, registrar_versao
 

@@ -26,4 +26,6 @@ def indice_legal(corpo) -> list[tuple[str, str]]:
 def com_ancoras(corpo):
     contador = iter(range(1, 10_000))
     # O corpo já é HTML sanitizado (Documento.corpo_seguro); só entra o id.
-    return mark_safe(TITULO.sub(lambda m: f'<h2 id="s{next(contador)}">{m.group(1)}</h2>', str(corpo)))
+    return mark_safe(
+        TITULO.sub(lambda m: f'<h2 id="s{next(contador)}">{m.group(1)}</h2>', str(corpo))
+    )

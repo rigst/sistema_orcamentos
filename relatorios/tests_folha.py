@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from datetime import date
 from decimal import Decimal
 from html.parser import HTMLParser
+from typing import ClassVar
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -143,7 +144,7 @@ class CenarioRelatorio(TestCase):
 
 
 class FolhaIgualAoPdfTests(CenarioRelatorio):
-    TRECHOS_ORCAMENTO = {
+    TRECHOS_ORCAMENTO: ClassVar[dict[str, str]] = {
         "empresa": "Montagens Teste da Folha",
         "contato": "contato@folha.test",
         "apresentacao": "Apresentação escrita para a folha",
@@ -151,7 +152,7 @@ class FolhaIgualAoPdfTests(CenarioRelatorio):
         "rodape": "Rodapé institucional da folha",
         "ajuste_item": "Desconto",
     }
-    TRECHOS_MEMORIAL = {
+    TRECHOS_MEMORIAL: ClassVar[dict[str, str]] = {
         "empresa": "Montagens Teste da Folha",
         "contatos": "Contato do Evento",
         "financeiro": "Metade agora, metade depois",
@@ -159,7 +160,7 @@ class FolhaIgualAoPdfTests(CenarioRelatorio):
         "assinatura": "Pessoa Que Assina",
     }
     # O que sai sempre, na ordem do documento.
-    ESQUELETO_ORCAMENTO = [
+    ESQUELETO_ORCAMENTO: ClassVar[list[str]] = [
         "Estande da folha de teste",
         "Cliente da Folha",
         "Luz de teste",
@@ -168,7 +169,12 @@ class FolhaIgualAoPdfTests(CenarioRelatorio):
         "Tablado de teste",
         "Subtotal dos itens",
     ]
-    ESQUELETO_MEMORIAL = ["Feira da folha", "Luz de teste", "Refletor de teste", "Piso de teste"]
+    ESQUELETO_MEMORIAL: ClassVar[list[str]] = [
+        "Feira da folha",
+        "Luz de teste",
+        "Refletor de teste",
+        "Piso de teste",
+    ]
 
     def texto_pdf(self, gerar, *args):
         with paragrafos_do_pdf() as textos:

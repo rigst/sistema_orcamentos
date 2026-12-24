@@ -183,7 +183,7 @@
       form.dispatchEvent(new CustomEvent("codex:mark-clean"));
       document.dispatchEvent(new CustomEvent("orcamento:salvo", { detail: dados }));
       avisarDecimais(document);
-    } catch (erro) {
+    } catch {
       window.Orcamentos?.avisar("Não foi possível salvar o item. Tente de novo.", "erro");
     } finally {
       form.dataset.isSubmitting = "0";

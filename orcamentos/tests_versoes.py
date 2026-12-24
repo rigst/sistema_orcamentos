@@ -352,8 +352,8 @@ class TelaDeEdicaoTests(BaseFluxoTests):
     def test_subir_e_descer_ficam_no_menu_e_somem_nas_pontas(self):
         # Foram para o menu da linha: o primeiro não sobe, o último não desce.
         conteudo = self._tela()
-        self.assertEqual(conteudo.count("<button type=\"submit\">Subir</button>"), 1)
-        self.assertEqual(conteudo.count("<button type=\"submit\">Descer</button>"), 1)
+        self.assertEqual(conteudo.count('<button type="submit">Subir</button>'), 1)
+        self.assertEqual(conteudo.count('<button type="submit">Descer</button>'), 1)
         corpo = conteudo.split("<tbody>")[1]
         primeira, segunda = corpo.split("</tr>")[:2]
         self.assertIn("Descer", primeira)

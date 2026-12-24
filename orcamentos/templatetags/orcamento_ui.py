@@ -42,7 +42,7 @@ def _ajuste(nome: str, valor, percentual) -> str:
 
 @register.filter
 def rotulo_total(orcamento) -> str:
-    """"Total com 5% de desconto", "Total com acréscimo"; com os dois, só "Total"."""
+    """ "Total com 5% de desconto", "Total com acréscimo"; com os dois, só "Total"."""
     desconto = orcamento.desconto_global_valor or orcamento.desconto_global_percentual
     acrescimo = orcamento.acrescimo_global_valor or orcamento.acrescimo_global_percentual
     if desconto and not acrescimo:

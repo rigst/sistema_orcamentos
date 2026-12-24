@@ -29,7 +29,7 @@
       }
       regiao.replaceChildren(...doc.body.childNodes);
       setTimeout(consultar, 4000);
-    } catch (erro) {
+    } catch {
       setTimeout(consultar, 10000);
     }
   };

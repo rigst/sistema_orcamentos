@@ -110,9 +110,11 @@ def test_falha_ao_salvar_avisa_e_nao_finge_que_salvou(
     abrir(page, live_server, orcamento)
     page.route(
         "**/relatorios/orcamentos/*/",
-        lambda rota: rota.fulfill(status=500, body="erro")
-        if rota.request.method == "POST"
-        else rota.continue_(),
+        lambda rota: (
+            rota.fulfill(status=500, body="erro")
+            if rota.request.method == "POST"
+            else rota.continue_()
+        ),
     )
 
     page.get_by_label("Mostrar descrição inicial").uncheck()

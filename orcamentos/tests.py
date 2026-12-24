@@ -547,9 +547,7 @@ class OrcamentoViewsTests(TestCase):
         response = self.client.get(reverse("orcamentos:editar", args=[self.orcamento.pk]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response, "Só rascunho pode ser editado."
-        )
+        self.assertContains(response, "Só rascunho pode ser editado.")
         self.assertNotContains(response, "Adicionar item")
 
     def test_orcamento_fora_de_rascunho_fica_em_modo_somente_leitura_na_edicao(self):
@@ -561,9 +559,7 @@ class OrcamentoViewsTests(TestCase):
                 response = self.client.get(reverse("orcamentos:editar", args=[self.orcamento.pk]))
 
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(
-                    response, "Só rascunho pode ser editado."
-                )
+                self.assertContains(response, "Só rascunho pode ser editado.")
                 self.assertNotContains(response, "Adicionar item")
 
     def test_orcamento_fora_de_rascunho_nao_pode_salvar_edicao(self):
