@@ -1,59 +1,46 @@
 {% extends "base.html" %}
+{% load legal_ui ui %}
 
 {% block title %}{{ documento.titulo }} · Orçamentos{% endblock %}
+{% block body_class %}leg{% if not user.is_authenticated %} fora{% endif %}{% endblock %}
 
 {% block content %}
-<div class="legal-page">
-    <article class="legal-doc">
-        <header class="legal-doc-header">
-            <p class="legal-eyebrow">
-                {% if documento.tipo == 'termos' %}Termos{% else %}Privacidade{% endif %}
-            </p>
+{% comment %}
+  Termos e privacidade (57, 58). O texto sai do banco como foi publicado
+  (o hash está gravado no aceite); o índice e as âncoras são só da tela.
+{% endcomment %}
+<div class="cena">
+    <div class="w cab volta">
+        <div>
+            <a class="bk" href="{% if user.is_authenticated %}{% url 'orcamentos:lista' %}{% else %}{% url 'login' %}{% endif %}">{% icone "voltar" %}Voltar</a>
             <h1>{{ documento.titulo }}</h1>
             {% include "legal/_registro.html" %}
-        </header>
-
-        {% if not e_versao_vigente %}
-            <p class="legal-aviso">
-                Esta é uma versão anterior, mantida para consulta.
-                {% if documento.tipo == 'termos' %}
-                    <a href="{% url 'termos' %}">Ler a versão vigente</a>
-                {% else %}
-                    <a href="{% url 'privacidade' %}">Ler a versão vigente</a>
-                {% endif %}
-            </p>
-        {% endif %}
-
-        <div class="legal-corpo">
-            {{ documento.corpo_seguro }}
         </div>
-
-        <footer class="legal-doc-rodape">
-            <nav class="legal-atalhos" aria-label="Outros documentos">
-                {% if documento.tipo == 'termos' %}
-                    <a href="{% url 'privacidade' %}">Política de Privacidade</a>
-                {% else %}
-                    <a href="{% url 'termos' %}">Termos de Uso</a>
-                {% endif %}
-                {% if user.is_authenticated %}
-                    <a href="{% url 'legal:meus_aceites' %}">Meus aceites</a>
-                {% endif %}
-            </nav>
-
+    </div>
+</div>
+<div class="w doc">
+    <nav class="ind" aria-label="Neste documento">
+        {% for ancora, titulo in documento.corpo_seguro|indice_legal %}<a href="#{{ ancora }}">{{ titulo }}</a>{% endfor %}
+    </nav>
+    <div>
+        {% if not e_versao_vigente %}
+            <div class="nota at" role="status">{% icone "info" %}<div>Esta é uma versão anterior, mantida para consulta. <a class="lk" href="{% if documento.tipo == 'termos' %}{% url 'termos' %}{% else %}{% url 'privacidade' %}{% endif %}">Ler a versão vigente</a></div></div>
+        {% endif %}
+        <div class="txt">{{ documento.corpo_seguro|com_ancoras }}</div>
+        <nav class="ac mais" aria-label="Outros documentos">
+            {% if documento.tipo == 'termos' %}
+                <a class="lk alvo" href="{% url 'privacidade' %}">Política de Privacidade</a>
+            {% else %}
+                <a class="lk alvo" href="{% url 'termos' %}">Termos de Uso</a>
+            {% endif %}
+            {% if user.is_authenticated %}<a class="lk alvo" href="{% url 'legal:meus_aceites' %}">Meus aceites</a>{% endif %}
             {% if versoes|length > 1 %}
-                <details class="legal-historico">
+                <details>
                     <summary>Versões anteriores</summary>
-                    <ul>
-                        {% for v in versoes %}
-                            <li>
-                                <a href="{% url 'legal:versao' v.tipo v.versao %}">Versão {{ v.versao }}</a>
-                                <span>{{ v.publicado_em|date:"d/m/Y" }}{% if v.pk == documento.pk %} · em vigor{% endif %}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
+                    {% for v in versoes %}<p><a class="lk alvo" href="{% url 'legal:versao' v.tipo v.versao %}">Versão {{ v.versao }}</a> <span class="t2">{{ v.publicado_em|date:"d/m/Y" }}{% if v.pk == documento.pk %}, em vigor{% endif %}</span></p>{% endfor %}
                 </details>
             {% endif %}
-        </footer>
-    </article>
+        </nav>
+    </div>
 </div>
 {% endblock %}

@@ -1,49 +1,36 @@
 {% extends "base.html" %}
-
 {% block title %}Meus aceites · Orçamentos{% endblock %}
+{% block body_class %}mac{% endblock %}
 
 {% block content %}
-<div class="legal-page">
-    <div class="panel legal-doc">
-        <header class="legal-doc-header">
+{% comment %}Meus aceites (61).{% endcomment %}
+<div class="cena">
+    <div class="w cab">
+        <div>
             <h1>Meus aceites</h1>
-            <p class="legal-doc-meta">
-                Registro dos documentos que você aceitou, com data e origem. Você pode
-                pedir uma cópia completa desses dados pelo e-mail de contato na
-                <a href="{% url 'privacidade' %}">Política de Privacidade</a>.
-            </p>
-        </header>
-
-        {% if aceites %}
-            <div class="ds-table-wrap">
-                <table class="ds-table">
-                    <thead>
-                        <tr>
-                            <th>Documento</th>
-                            <th>Versão</th>
-                            <th>Aceito em</th>
-                            <th>Origem</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for aceite in aceites %}
-                            <tr>
-                                <td class="col-principal">
-                                    <a href="{% url 'legal:versao' aceite.documento.tipo aceite.documento.versao %}">
-                                        {{ aceite.documento.titulo }}
-                                    </a>
-                                </td>
-                                <td>{{ aceite.documento.versao }}</td>
-                                <td>{{ aceite.aceito_em|date:"d/m/Y H:i" }}</td>
-                                <td>{{ aceite.get_origem_display }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <p>Nenhum aceite registrado nesta conta.</p>
-        {% endif %}
+            <p class="s">Os documentos que tu aceitou, com data e origem. Dá para pedir uma cópia pelo e-mail que está na <a class="lk" href="{% url 'privacidade' %}">Política de Privacidade</a>.</p>
+        </div>
     </div>
+</div>
+<div class="w lst fim-pagina">
+    {% if aceites %}
+        <table class="lista">
+            <thead class="d">
+                <tr><th>Documento</th><th class="c-ver">Versão</th><th class="c-em">Aceito em</th><th class="c-or">Origem</th></tr>
+            </thead>
+            <tbody>
+                {% for aceite in aceites %}
+                    <tr>
+                        <td class="c-nm"><a class="lk alvo" href="{% url 'legal:versao' aceite.documento.tipo aceite.documento.versao %}">{{ aceite.documento.titulo }}</a></td>
+                        <td class="c-ver"><span class="vh">Versão </span>{{ aceite.documento.versao }}</td>
+                        <td class="c-em">{{ aceite.aceito_em|date:"d/m/Y H:i" }}</td>
+                        <td class="c-or t2">{{ aceite.get_origem_display }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="nada"><h3>Nenhum aceite registrado</h3><p>Esta conta ainda não aceitou nenhum documento.</p></div>
+    {% endif %}
 </div>
 {% endblock %}

@@ -1,57 +1,22 @@
-{% extends "base.html" %}
-
-{% block title %}Login{% endblock %}
-{% block body_class %}is-vitrine{% endblock %}
-
-{% block content %}
-<section class="auth-shell">
-    <div class="auth-stack">
-    <div class="page-hero ds-panel-dark auth-hero">
-        <div class="ds-glow" aria-hidden="true"></div>
-        <div class="page-hero-inner">
-            <span class="ds-kicker">Stölben Orçamentos</span>
-            <h1 class="ds-h1 ds-display">Orçamentos <span class="ds-muted">com clareza.</span></h1>
-        </div>
+{% extends "registration/fora.html" %}
+{% load ui %}
+{% block title %}Entrar · Orçamentos{% endblock %}
+{% block titulo_fora %}Entrar{% endblock %}
+{% block miolo %}
+    {% if form.errors %}
+        <div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% empty %}<p>Usuário ou senha inválidos.</p>{% endfor %}</div></div>
+    {% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/campo.html" with campo=form.username rotulo="Usuário" %}
+        {% include "partials/campo.html" with campo=form.password rotulo="Senha" %}
+        <button class="b" type="submit">Entrar</button>
+    </form>
+    {% if recuperacao_senha_ativa %}<p><a class="lk alvo" href="{% url 'senha_pedir' %}">Esqueci minha senha</a></p>{% endif %}
+    {% comment %}O aceite acontece na própria página de aceite, não aqui: o texto que a pessoa precisa ler não cabe ao lado de um botão.{% endcomment %}
+    <div class="sep">
+        <p>Só quer conhecer? A conta de visitante é temporária e criada na hora.</p>
+        <a class="b2" href="{% url 'legal:aceite_visitante' %}">Entrar como visitante</a>
+        <p class="t2">Projeto de aprendizado e portfólio, ainda em desenvolvimento.</p>
     </div>
-    <div class="panel auth-card">
-        <div class="auth-header">
-            <h2 class="ds-h2">Entrar</h2>
-            <p>Acesse o sistema com seu usuário e senha.</p>
-        </div>
-
-        {% if form.errors %}
-            {% for erro in form.non_field_errors %}<p class="auth-error-text">{{ erro }}</p>{% empty %}<p class="auth-error-text">Usuário ou senha inválidos.</p>{% endfor %}
-        {% endif %}
-
-        <form method="post" class="auth-form">
-            {% csrf_token %}
-            <div>
-                <label for="{{ form.username.id_for_label }}">Usuário</label>
-                {{ form.username }}
-            </div>
-            <div>
-                <label for="{{ form.password.id_for_label }}">Senha</label>
-                {{ form.password }}
-            </div>
-            <button class="ds-btn ds-btn--solid auth-submit" type="submit">Entrar</button>
-        </form>
-        {% if recuperacao_senha_ativa %}
-            <p class="auth-link-voltar"><a href="{% url 'senha_pedir' %}">Esqueci minha senha</a></p>
-        {% endif %}
-
-        <div class="auth-visitor-section">
-            <p>Quer apenas conhecer a interface? O acesso visitante cria um perfil temporário automaticamente.</p>
-            {% comment %}
-                O aceite acontece na própria página de aceite, não aqui: o texto
-                que a pessoa precisa ler não cabe ao lado de um botão.
-            {% endcomment %}
-            <a class="ds-btn ds-btn--ghost auth-submit" href="{% url 'legal:aceite_visitante' %}">Entrar como visitante</a>
-        </div>
-
-        <div class="auth-disclaimer">
-            <p>Este sistema é um projeto com foco em aprendizado e portfólio. Não se trata de um produto comercial ou versão final, e pode passar por ajustes durante o desenvolvimento.</p>
-        </div>
-    </div>
-    </div>
-</section>
 {% endblock %}

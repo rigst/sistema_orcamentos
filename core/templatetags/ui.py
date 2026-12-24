@@ -6,6 +6,7 @@ botão em volta.
 """
 
 from django import template
+from django.conf import settings
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
@@ -60,3 +61,17 @@ def miniatura(status):
         '<path d="M8 12h15M8 22h24M8 29h24M8 36h24M22 44h10"/></svg>',
         status_letra(status),
     )
+
+
+def _duracao(segundos: int) -> str:
+    if segundos % 3600 == 0:
+        horas = segundos // 3600
+        return f"{horas} hora{'s' if horas != 1 else ''}"
+    minutos = max(segundos // 60, 1)
+    return f"{minutos} minuto{'s' if minutos != 1 else ''}"
+
+
+@register.simple_tag
+def prazo_link_senha() -> str:
+    """Quanto vale o link de nova senha, lido de PASSWORD_RESET_TIMEOUT."""
+    return _duracao(int(settings.PASSWORD_RESET_TIMEOUT))

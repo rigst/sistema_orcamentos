@@ -939,6 +939,9 @@ form:has(input[name="cor"][value="#475569"]:checked) .icos label:has(:checked) {
 .res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 40px; }
 .res b { display: block; font-weight: 600; }
 .mac .lista td { height: 64px; }
+.fim-pagina { padding-bottom: 56px; }
+.port form .ck { margin-top: 8px; }
+.cab .s .lk { color: #fff; }
 .mac .lista .c-ver { width: 96px; }
 .mac .lista .c-em { width: 184px; }
 .mac .lista .c-or { width: 232px; }

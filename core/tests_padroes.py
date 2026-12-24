@@ -44,7 +44,7 @@ class TabelasTests(SimpleTestCase):
     como cartão (`.lista`). A única outra tabela é a da folha da proposta,
     que reproduz o PDF."""
 
-    FOLHAS = {"relatorios/partials/folha_orcamento.html"}
+    FOLHAS = {"relatorios/partials/folha_orcamento.html", "partials/folha_branco.html"}
 
     def test_toda_tabela_de_dados_e_lista_com_cabecalho(self):
         for arquivo in _templates():

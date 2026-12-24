@@ -137,7 +137,7 @@ class RecuperacaoDeSenhaTests(TestCase):
         # Sessão aberta com a senha antiga cai.
         self.assertNotEqual(antiga.get(reverse("orcamentos:lista")).status_code, 200)
         # O link não funciona de novo.
-        self.assertContains(self.client.get(link, follow=True), "Link expirado")
+        self.assertContains(self.client.get(link, follow=True), "Este link venceu")
 
     def test_email_desconhecido_tem_a_mesma_resposta_e_nao_envia_nada(self):
         resposta = self.client.post(reverse("senha_pedir"), {"email": "ninguem@exemplo.com"})

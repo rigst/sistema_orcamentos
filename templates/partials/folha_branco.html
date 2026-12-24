@@ -1,0 +1,22 @@
+{% comment %}
+  A folha da proposta em branco, para as telas sem sessão (entrada, senha,
+  erros): os rótulos do documento e linhas finas no lugar dos valores.
+  Nenhum nome, valor ou item. Sempre decorativa (aria-hidden fica em volta).
+{% endcomment %}
+<div class="ah"><span class="risco medio"></span></div>
+<p class="rot t2">Proposta comercial</p>
+<span class="risco titulo"></span>
+<dl class="faixa">
+    <div><dt>Cliente</dt><dd><span class="risco"></span></dd></div>
+    <div><dt>Emissão</dt><dd><span class="risco"></span></dd></div>
+    <div><dt>Validade</dt><dd><span class="risco"></span></dd></div>
+    <div><dt>Total</dt><dd><span class="risco"></span></dd></div>
+</dl>
+<h3>Itens</h3>
+<table>
+    {% for _ in "123456" %}<tr class="branco"><td><span class="risco medio"></span></td><td class="d"><span class="risco"></span></td><td><span class="risco"></span></td></tr>{% endfor %}
+</table>
+<div class="conta">
+    <p><span class="t2">Subtotal dos itens</span><span class="risco curto"></span></p>
+    <p class="tt"><span>Total</span><span class="risco curto"></span></p>
+</div>

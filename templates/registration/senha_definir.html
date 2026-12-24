@@ -1,43 +1,19 @@
-{% extends "base.html" %}
-
-{% block title %}Nova senha · Orçamentos{% endblock %}
-{% block body_class %}is-vitrine{% endblock %}
-
-{% block content %}
-<section class="auth-shell">
-    <div class="auth-stack">
-    <div class="panel auth-card">
-        {% if validlink %}
-        <div class="auth-header">
-            <h2 class="ds-h2">Crie uma senha nova</h2>
-            <p>Use pelo menos 8 caracteres, sem ser parecida com seu nome de usuário nem só números.</p>
-        </div>
-
-        {% if form.errors %}
-            {% for field in form %}{% for erro in field.errors %}<p class="auth-error-text">{{ erro }}</p>{% endfor %}{% endfor %}
-            {% for erro in form.non_field_errors %}<p class="auth-error-text">{{ erro }}</p>{% endfor %}
-        {% endif %}
-
-        <form method="post" class="auth-form">
+{% extends "registration/fora.html" %}
+{% load ui %}
+{% block title %}{% if validlink %}Crie uma senha nova{% else %}Este link venceu{% endif %} · Orçamentos{% endblock %}
+{% block titulo_fora %}{% if validlink %}Crie uma senha nova{% else %}Este link venceu{% endif %}{% endblock %}
+{% block miolo %}
+    {% if validlink %}
+        <p>Pelo menos 8 caracteres, sem ser parecida com teu nome de usuário nem só números.</p>
+        {% if form.non_field_errors %}<div class="nota er2" role="alert">{% icone "info" %}<div>{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div></div>{% endif %}
+        <form method="post" novalidate>
             {% csrf_token %}
-            <div>
-                <label for="{{ form.new_password1.id_for_label }}">Nova senha</label>
-                {{ form.new_password1 }}
-            </div>
-            <div>
-                <label for="{{ form.new_password2.id_for_label }}">Repita a nova senha</label>
-                {{ form.new_password2 }}
-            </div>
-            <button class="ds-btn ds-btn--solid auth-submit" type="submit">Salvar senha</button>
+            {% include "partials/campo.html" with campo=form.new_password1 rotulo="Nova senha" sem_ajuda=True %}
+            {% include "partials/campo.html" with campo=form.new_password2 rotulo="Repita a nova senha" sem_ajuda=True %}
+            <button class="b" type="submit">Salvar senha</button>
         </form>
-        {% else %}
-        <div class="auth-header">
-            <h2 class="ds-h2">Link expirado</h2>
-            <p>Este link de nova senha já foi usado ou passou do prazo de 2 horas. Peça um novo.</p>
-        </div>
-        <a class="ds-btn ds-btn--solid auth-submit" href="{% url 'senha_pedir' %}">Pedir outro link</a>
-        {% endif %}
-    </div>
-    </div>
-</section>
+    {% else %}
+        <p>Ele já foi usado ou passou do prazo de {% prazo_link_senha %}.</p>
+        <a class="b" href="{% url 'senha_pedir' %}">Pedir outro link</a>
+    {% endif %}
 {% endblock %}
