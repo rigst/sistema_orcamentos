@@ -1,5 +1,9 @@
-"""Página inicial (saudação, frase, cor por orçamento, linha clicável),
-cabeçalho, ícones das categorias e conferência dos totais."""
+"""Página inicial (saudação, folha do mais recente, linha clicável), menu
+lateral, ícones das categorias e conferência dos totais.
+
+A frase do dia, a foto do topo e a cor por orçamento saíram no redesenho
+(README do kit, "Saiu de propósito"): os testes delas viraram a prova de que
+não voltam."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -12,7 +16,7 @@ from catalogo.models import CategoriaItem, ItemCatalogo
 from core.testing import SENHA_TESTE
 
 from .models import NAO_REGISTRADO, ItemOrcamento, Orcamento
-from .saudacao import FRASES, frase_do_momento, saudacao
+from .saudacao import saudacao
 from .tests_fluxo import BaseFluxoTests
 
 SP = ZoneInfo("America/Sao_Paulo")
@@ -25,23 +29,32 @@ class SaudacaoTests(BaseFluxoTests):
         self.assertEqual(saudacao(datetime(2026, 10, 23, 21, tzinfo=SP)), "Boa noite")
         self.assertEqual(saudacao(datetime(2026, 10, 23, 3, tzinfo=SP)), "Boa noite")
 
-    def test_frase_vem_da_lista_e_varia(self):
-        textos = {frase_do_momento(semente)["texto"] for semente in range(len(FRASES))}
-        # Todas aparecem e sementes seguidas trocam a frase.
-        self.assertEqual(len(textos), len(FRASES))
-        self.assertNotEqual(frase_do_momento(1)["texto"], frase_do_momento(2)["texto"])
-        self.assertTrue(textos <= {t for t, _ in FRASES})
-
-    def test_inicio_saluda_pelo_primeiro_nome_com_frase_e_foto(self):
+    def test_inicio_saluda_pelo_primeiro_nome_sem_frase_nem_foto(self):
         self.user.nome_exibicao = "rodrigo stolben"
         self.user.save()
+        self.novo_orcamento(titulo="Rascunho do topo")
 
         conteudo = self.client.get(reverse("orcamentos:lista")).content.decode()
 
-        self.assertRegex(conteudo, r"(Bom dia|Boa tarde|Boa noite), Rodrigo\.")
-        self.assertIn('class="inicio-frase"', conteudo)
-        self.assertIn("inicio-fundo.webp", conteudo)
-        self.assertIn("Jeremy Yap", conteudo)
+        self.assertRegex(conteudo, r"(Bom dia|Boa tarde|Boa noite), Rodrigo\. Continua daqui:")
+        self.assertIn("Continuar orçamento", conteudo)
+        self.assertNotIn("inicio-frase", conteudo)
+        self.assertNotIn("inicio-fundo", conteudo)
+        self.assertNotIn("Jeremy Yap", conteudo)
+
+    def test_sem_nenhum_orcamento_abre_a_boas_vindas(self):
+        Orcamento.objects.all().delete()
+        conteudo = self.client.get(reverse("orcamentos:lista")).content.decode()
+        self.assertIn('class="vazio"', conteudo)
+        self.assertIn("Tua primeira proposta começa aqui", conteudo)
+
+    def test_so_rejeitado_e_cancelado_abre_o_topo_simples_com_a_lista(self):
+        Orcamento.objects.all().delete()
+        self.novo_orcamento(titulo="Recusado", status="rejeitado")
+        conteudo = self.client.get(reverse("orcamentos:lista")).content.decode()
+        self.assertIn('class="inicio filtro"', conteudo)
+        self.assertIn("Recusado", conteudo)
+        self.assertNotIn("Continua daqui:", conteudo)
 
     def test_sem_nome_a_saudacao_fica_sem_virgula(self):
         self.user.nome_exibicao = ""
@@ -51,14 +64,15 @@ class SaudacaoTests(BaseFluxoTests):
 
 
 class ListaTests(BaseFluxoTests):
-    def test_cada_orcamento_tem_cor_fixa_e_linha_clicavel(self):
+    def test_linha_clicavel_com_a_miniatura_na_cor_do_status(self):
         a = self.novo_orcamento(titulo="A")
-        b = self.novo_orcamento(titulo="B")
+        self.novo_orcamento(titulo="B", status="enviado")
 
         conteudo = self.client.get(reverse("orcamentos:lista")).content.decode()
 
-        self.assertNotEqual(a.cor_identificacao, b.cor_identificacao)
-        self.assertIn(f"--orc-cor: {a.cor_identificacao}", conteudo)
+        self.assertNotIn("--orc-cor", conteudo)
+        self.assertIn('class="mini m-r"', conteudo)
+        self.assertIn('class="mini m-e"', conteudo)
         self.assertIn(f'data-href="{reverse("orcamentos:editar", args=[a.pk])}"', conteudo)
         self.assertIn("js/lista-orcamentos.js", conteudo)
 
@@ -69,14 +83,14 @@ class ListaTests(BaseFluxoTests):
             f'data-href="{reverse("orcamentos:visualizar", args=[enviado.pk])}"', conteudo
         )
 
-    def test_cabecalho_so_com_o_nome_e_sem_ola(self):
+    def test_menu_lateral_so_com_o_nome_e_sem_ola(self):
         self.user.nome_exibicao = "Rod"
         self.user.save()
-        menu = self.client.get(reverse("orcamentos:lista")).content.decode().split("<header")[1]
-        menu = menu.split("</header>")[0]
-        self.assertIn('class="header-user-nome"', menu)
+        menu = self.client.get(reverse("orcamentos:lista")).content.decode().split("<aside")[1]
+        menu = menu.split("</aside>")[0]
+        self.assertIn('class="me"', menu)
         self.assertNotIn("Olá", menu)
-        self.assertLess(menu.index("Catálogo"), menu.index("header-user-nome"))
+        self.assertLess(menu.index("Catálogo"), menu.index('class="me"'))
 
     def test_novo_orcamento_sem_contagem_de_importacoes(self):
         conteudo = self.client.get(reverse("orcamentos:novo")).content.decode()
@@ -137,7 +151,7 @@ class IconesTests(BaseFluxoTests):
         ).content.decode()
         tabela = conteudo.split('id="itens-tabela-region"')[1].split("</table>")[0]
 
-        self.assertIn('class="item-icone" style="--category-color: #7C3AED;"', tabela)
+        self.assertIn('class="ic" style="--cor: #7C3AED;"', tabela)
         self.assertIn('aria-label="MOBILIÁRIOS"', tabela)
         self.assertNotIn("category-chip", tabela)
 

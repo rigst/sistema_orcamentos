@@ -1,0 +1,21 @@
+{% load ui %}{% comment %}
+  Status do orçamento. Para quem pode mudar, o selo abre o menu com as
+  transições de orcamentos.views.transicoes_permitidas, cada uma com a
+  confirmação de sempre. `selo`: desenho de etiqueta (editor e topo do
+  início); sem ele, só o texto colorido (linha da lista).
+{% endcomment %}{% with letra=orcamento.status|status_letra %}{% if transicoes %}
+<div class="tem" data-menu>
+    <button type="button" class="{% if selo %}tg{% if letra != 'r' %} s-{{ letra }}{% endif %}{% else %}sx s-{{ letra }}{% endif %}" data-menu-botao aria-expanded="false" aria-controls="status-{{ orcamento.pk }}" aria-label="Status: {{ orcamento.get_status_display }}. Alterar">{{ orcamento.get_status_display }}{% icone "abrir" %}</button>
+    <div class="menu esq" id="status-{{ orcamento.pk }}" data-menu-lista hidden>
+        {% for novo_status, rotulo in transicoes %}
+            <form method="post" action="{% url 'orcamentos:alterar_status' orcamento.pk novo_status %}" data-confirm="Confirmar: {{ rotulo|lower }}?"{% if novo_status == 'cancelado' %} class="sep x"{% endif %}>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit">{{ rotulo }}</button>
+            </form>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<span class="{% if selo %}tg{% if letra != 'r' %} s-{{ letra }}{% endif %}{% else %}sx s-{{ letra }}{% endif %}">{{ orcamento.get_status_display }}</span>
+{% endif %}{% endwith %}

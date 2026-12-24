@@ -56,13 +56,17 @@ class PaginaInicialTests(TestCase):
 
         titulos = [o.titulo for o in response.context["recentes"]]
         self.assertEqual(titulos, ["Aprovado recente"])
-        self.assertContains(response, "Continuar de onde parou")
+        # A folha de cima é o primeiro de `recentes`; aprovado abre só para ler.
+        self.assertContains(response, "O mais recente:")
+        self.assertContains(response, "Abrir orçamento")
 
     def test_recentes_somem_ao_buscar_ou_filtrar(self):
         self._orcamento("Qualquer")
         response = self.client.get(reverse("orcamentos:lista"), {"q": "Qualquer"})
         self.assertEqual(response.context["recentes"], [])
-        self.assertNotContains(response, "Continuar de onde parou")
+        self.assertNotContains(response, "O mais recente:")
+        self.assertNotContains(response, "Continua daqui:")
+        self.assertContains(response, "Resultado da busca.")
 
     def test_recentes_mostram_no_maximo_quatro(self):
         for indice in range(6):
