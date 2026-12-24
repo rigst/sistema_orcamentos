@@ -166,7 +166,7 @@ class SalvarNoCatalogoTests(BaseMemorialTests):
         resposta = self.client.get(
             reverse("memoriais:status", args=[self.orcamento.pk, importacao.pk])
         )
-        self.assertContains(resposta, "Levar itens novos para o catálogo")
+        self.assertContains(resposta, 'id="salvar-catalogo"')
         self.assertContains(resposta, "Ponto de energia 220V")
         self.assertContains(resposta, "Quadro elétrico")
         categoria = CategoriaItem.objects.get(nome="Pisos")
@@ -210,7 +210,7 @@ class SalvarNoCatalogoTests(BaseMemorialTests):
         salvos = [i for i in importacao.resultado["itens"] if i.get("salvo_no_catalogo")]
         self.assertEqual(len(salvos), 2)
         tela = self.client.get(reverse("memoriais:status", args=[self.orcamento.pk, importacao.pk]))
-        self.assertNotContains(tela, "Levar itens novos para o catálogo")
+        self.assertNotContains(tela, 'id="salvar-catalogo"')
 
     def test_so_salva_os_marcados(self):
         importacao = self.importar_com_novos()
@@ -292,7 +292,7 @@ class SalvarNoCatalogoTests(BaseMemorialTests):
         self.user.save()
         self.assertFalse(self.user.pode_gerenciar_catalogo)
         tela = self.client.get(reverse("memoriais:status", args=[self.orcamento.pk, importacao.pk]))
-        self.assertNotContains(tela, "Levar itens novos para o catálogo")
+        self.assertNotContains(tela, 'id="salvar-catalogo"')
         energia = self.orcamento.itens.get(nome="Ponto de energia 220V")
         resposta = self.client.post(self.url(importacao), {f"item_{energia.pk}": "on"})
         self.assertEqual(resposta.status_code, 403)

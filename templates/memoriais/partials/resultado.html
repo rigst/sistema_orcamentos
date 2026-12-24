@@ -1,0 +1,76 @@
+{% load br_format ui %}{% comment %}Memorial lido (30): o que conferir, o que levar ao catálogo e o que a IA leu.{% endcomment %}
+<div class="w form">
+    {% if cliente_ia %}
+        <div class="nota" role="status">{% icone "info" %}<div><b>Cliente: {{ cliente_ia.cliente_nome }}</b>{% if cliente_ia.criado %}Cadastrado agora a partir dos dados do edital. Confira o cadastro em Clientes.{% else %}Já estava cadastrado e foi vinculado ao orçamento.{% endif %}</div></div>
+    {% endif %}
+    {% if pendencias or fora_catalogo %}
+        <section class="sec">
+            <div><h2>Para tu conferir</h2></div>
+            <ul class="li2">
+                {% for pendencia in pendencias %}<li>{{ pendencia }}</li>{% endfor %}
+                {% for item in fora_catalogo %}<li><b>{{ item.nome }}</b> entrou com valor zero: não está no catálogo. {{ item.quantidade_aplicada }} {{ item.unidade }}. {{ item.justificativa }}</li>{% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if para_catalogar %}
+        <section class="sec" id="salvar-catalogo">
+            <div><h2>Levar para o catálogo</h2><p>Vão com o valor que está no orçamento agora, então vale precificar antes.</p></div>
+            <form method="post" action="{% url 'memoriais:salvar_catalogo' orcamento.pk importacao.pk %}" class="lev">
+                {% csrf_token %}
+                <table class="lista">
+                    <thead class="vh">
+                        <tr><th class="c-ck">Salvar</th><th>Item</th><th class="c-v n">Valor no orçamento</th><th class="c-sel">Categoria</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item, sugerida, categoria_id in para_catalogar %}
+                            <tr data-catalogar>
+                                <td class="c-ck"><label class="ck" for="cat-item-{{ item.pk }}"><input type="checkbox" name="item_{{ item.pk }}" id="cat-item-{{ item.pk }}" checked><span class="vh">Salvar {{ item.nome }}</span></label></td>
+                                <td class="c-nm"><div class="nm"><b>{{ item.nome }}</b><span class="t2">{{ item.get_unidade_medida_display }}</span></div></td>
+                                <td class="c-v n">{% if item.valor_unitario %}<span class="v">{{ item.valor_unitario|brl }}</span>{% else %}<span class="t2">sem preço</span>{% endif %}</td>
+                                <td class="c-sel">
+                                    <div class="sel">
+                                        <label class="vh" for="cat-sel-{{ item.pk }}">Categoria de {{ item.nome }}</label>
+                                        <select id="cat-sel-{{ item.pk }}" name="categoria_{{ item.pk }}" data-categoria-select>
+                                            {% for categoria in categorias %}<option value="{{ categoria.pk }}"{% if categoria.pk == categoria_id %} selected{% endif %}>{{ categoria.nome }}</option>{% endfor %}
+                                            <option value="nova"{% if not categoria_id %} selected{% endif %}>Nova categoria</option>
+                                        </select>
+                                        <label class="vh" for="cat-nova-{{ item.pk }}">Nome da nova categoria</label>
+                                        <input id="cat-nova-{{ item.pk }}" name="categoria_nova_{{ item.pk }}" value="{% if not categoria_id %}{{ sugerida }}{% endif %}" placeholder="Nome da nova categoria" maxlength="100" data-categoria-nova{% if categoria_id %} hidden{% endif %}>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="pe"><button class="b" type="submit">Salvar marcados no catálogo</button></div>
+            </form>
+        </section>
+    {% elif salvos_no_catalogo %}
+        <section class="sec">
+            <div><h2>Levar para o catálogo</h2></div>
+            <p class="t2">{{ salvos_no_catalogo|length }} ite{{ salvos_no_catalogo|length|pluralize:"m,ns" }} desta importação já {{ salvos_no_catalogo|length|pluralize:"está,estão" }} no catálogo.</p>
+        </section>
+    {% endif %}
+    {% if itens_sugeridos %}
+        <section class="sec">
+            <div><h2>O que a IA leu</h2></div>
+            <div class="ia">
+                <table class="lista">
+                    <thead class="d">
+                        <tr><th>Item</th><th class="c-q n">Quantidade</th><th class="c-u n">Unitário</th><th class="c-cf">Confiança</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in itens_sugeridos %}
+                            <tr>
+                                <td class="c-nm"><div class="nm"><b>{% if item.catalogo_codigo %}{{ item.catalogo_codigo }}, {% endif %}{{ item.nome }}</b><span class="t2">{{ item.justificativa }}</span>{% if item.situacao == "ignorado" %}<span class="t2">Não adicionado: {{ item.motivo }}</span>{% endif %}</div></td>
+                                <td class="c-q v n">{{ item.quantidade_aplicada|default:item.quantidade }} {{ item.unidade }}</td>
+                                <td class="c-u v n">{% if item.valor_unitario %}{{ item.valor_unitario|brl }}{% else %}<span class="t2">sem preço</span>{% endif %}</td>
+                                <td class="c-cf"><span class="cf-{{ item.confianca }}">{% if item.confianca == "media" %}média{% else %}{{ item.confianca }}{% endif %}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+</div>
