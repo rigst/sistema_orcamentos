@@ -398,12 +398,11 @@ SENTRY_DSN = os.getenv("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not IS_TEST:
     try:
         import sentry_sdk
-        from sentry_sdk.integrations.celery import CeleryIntegration
         from sentry_sdk.integrations.django import DjangoIntegration
 
         sentry_sdk.init(
             dsn=SENTRY_DSN,
-            integrations=[DjangoIntegration(), CeleryIntegration()],
+            integrations=[DjangoIntegration()],
             environment=os.getenv("SENTRY_ENVIRONMENT", "production"),
             release=os.getenv("SENTRY_RELEASE") or None,
             traces_sample_rate=float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.0")),
@@ -424,7 +423,7 @@ if SENTRY_DSN and not IS_TEST:
             },
         )
     except Exception:
-        # Pacote ausente ou integração indisponível (ex.: Celery não instalado):
+        # Pacote ausente ou integração indisponível:
         # seguimos sem monitoramento, sem quebrar o app.
         # O aviso vai para o journal: falha muda aqui é ficar sem alarme.
         import logging
